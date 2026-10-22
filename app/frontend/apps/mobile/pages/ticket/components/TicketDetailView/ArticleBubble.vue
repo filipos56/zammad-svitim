@@ -234,6 +234,18 @@ const onContextClick = () => {
             @preview="previewImage($event, attachment)"
           />
         </div>
+        <!-- Svitim pro tebe (fork): hlavni odpoved jako velke oranzove tlacitko (jako na pocitaci),
+             na vlastnim radku, at se netlaci s ostatnimi tlacitky dole. -->
+        <div v-if="replyLabel" class="mt-2 mb-5 flex" :class="position === 'left' ? 'justify-start' : 'justify-end'">
+          <button
+            class="flex h-9 items-center gap-1.5 rounded-lg bg-[#f59e0b] px-4 text-base font-semibold text-black"
+            type="button"
+            @click="emit('reply')"
+          >
+            <CommonIcon name="reply" size="small" decorative />
+            {{ $t(replyLabel) }}
+          </button>
+        </div>
         <div
           class="absolute bottom-0 flex gap-1"
           :class="[
@@ -270,16 +282,6 @@ const onContextClick = () => {
             @keydown.enter.prevent="toggleShowMore()"
           >
             {{ shownMore ? $t('See less') : $t('See more') }}
-          </button>
-          <button
-            v-if="replyLabel"
-            class="flex h-8 items-center gap-1 rounded-md bg-[#f59e0b] px-3 text-sm font-semibold text-black"
-            type="button"
-            data-name="svitim-article-reply"
-            @click="emit('reply')"
-          >
-            <CommonIcon name="reply" size="small" decorative />
-            {{ $t(replyLabel) }}
           </button>
           <button
             :class="[colorClasses, 'flex h-7 w-7 items-center justify-center rounded-md']"

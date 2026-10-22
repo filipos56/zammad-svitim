@@ -84,11 +84,11 @@ const scrollDown = () => {
             v-if="canAiReply"
             type="button"
             class="flex items-center gap-1 rounded bg-[#7c3aed] px-3 py-1 text-base font-medium text-white select-none"
-            data-test-id="svitim-ai-reply-button"
+            :aria-label="$t('AI reply')"
             @click="emit('ai-reply')"
           >
             <CommonIcon name="smart-assist" size="small" decorative />
-            <span class="line-clamp-1 break-all">{{ $t('AI reply') }}</span>
+            <span class="whitespace-nowrap">AI</span>
           </button>
           <FormKit
             v-if="canReply"
@@ -100,14 +100,15 @@ const scrollDown = () => {
             <div>
               <CommonIcon name="chat-right-text" size="small" decorative />
             </div>
+            <!-- Svitim pro tebe (fork): kratky popisek, at se vejdou i AI a Uzavřít ticket. -->
             <span class="line-clamp-1 break-all">
-              {{ newArticlePresent ? $t('Edit reply') : $t('Add reply') }}
+              {{ newArticlePresent ? $t('Edit reply') : $t('Reply') }}
             </span>
           </FormKit>
           <button
             v-if="canClose && !canSave"
             type="button"
-            class="rounded px-3 py-1 text-base font-medium text-black select-none"
+            class="rounded px-3 py-1 text-base font-medium whitespace-nowrap text-black select-none"
             :class="closeBlocked ? 'bg-[#86efac]/50' : 'bg-[#86efac]'"
             data-test-id="svitim-close-ticket"
             @click="emit('close-ticket')"
