@@ -109,7 +109,6 @@ const scrollDown = () => {
             type="button"
             class="rounded px-3 py-1 text-base font-medium text-black select-none"
             :class="closeBlocked ? 'bg-[#86efac]/50' : 'bg-[#86efac]'"
-            :aria-disabled="closeBlocked"
             data-test-id="svitim-close-ticket"
             @click="emit('close-ticket')"
           >

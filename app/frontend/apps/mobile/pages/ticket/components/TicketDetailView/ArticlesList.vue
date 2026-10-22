@@ -90,9 +90,12 @@ const lastCustomerReply = computed(() => {
   return article ? primaryReplies.value.get(article.id) : undefined
 })
 
-svitimLastCustomerReply.value = () => lastCustomerReply.value
+// Pri prechodu na jiny ticket se novy seznam pripoji driv, nez se stary odpoji -- stary proto
+// smi uklidit jen svuj vlastni odkaz (jinak by spodni Odpověď spadla na poznamku; test 22. 10.).
+const svitimMojeOdpoved = () => lastCustomerReply.value
+svitimLastCustomerReply.value = svitimMojeOdpoved
 onUnmounted(() => {
-  svitimLastCustomerReply.value = undefined
+  if (svitimLastCustomerReply.value === svitimMojeOdpoved) svitimLastCustomerReply.value = undefined
 })
 
 const markSeen = (id: string) => {

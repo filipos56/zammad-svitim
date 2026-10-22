@@ -36,7 +36,13 @@ interface Options {
   form: ShallowRef<FormRef | undefined>
   formApi: Pick<
     ReturnType<typeof useForm>,
-    'values' | 'isDisabled' | 'updateFieldValues' | 'formReset' | 'triggerFormUpdater'
+    | 'values'
+    | 'isDisabled'
+    | 'updateFieldValues'
+    | 'formReset'
+    | 'triggerFormUpdater'
+    | 'waitForFormSettled'
+    | 'isFormUpdaterRunning'
   >
   newTicketArticlePresent: Ref<boolean>
   editTicket: (
@@ -161,7 +167,14 @@ export const useSvitimTicketDetail = (options: Options) => {
     await options.openReplyForm({
       articleType: ticket.value?.createArticleType?.name === 'chat' ? 'chat' : 'email',
     })
+    // Otevreni odpovedi spusti vlastni aktualizaci formulare ze serveru; navrh se vlozi az
+    // po ni, jinak by se pozadavek s ni srazil a vlozil by se jen podpis (test 22. 10.).
     await nextTick()
+    await formApi.waitForFormSettled()
+    for (let i = 0; i < 30 && formApi.isFormUpdaterRunning.value; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
     formApi.triggerFormUpdater({
       additionalParams: { sharedDraftId, draftType: 'detail-view' },
     })
