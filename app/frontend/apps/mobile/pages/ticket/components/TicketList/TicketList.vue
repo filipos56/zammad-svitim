@@ -5,6 +5,7 @@ import { useInfiniteScroll } from '@vueuse/core'
 import { computed, ref, watch, watchEffect } from 'vue'
 
 import { usePagination } from '#shared/composables/usePagination.ts'
+import { useSvitimGroupFilter } from '#shared/entities/ticket/svitim/groups.ts'
 import type { EnumOrderDirection } from '#shared/graphql/types.ts'
 import { QueryHandler } from '#shared/server/apollo/handler/index.ts'
 import { getFocusableElements } from '#shared/utils/getFocusableElements.ts'
@@ -14,6 +15,7 @@ import CommonLoader from '#mobile/components/CommonLoader/CommonLoader.vue'
 import TicketItem from '#mobile/components/Ticket/TicketItem.vue'
 
 import { useTicketsByOverviewSlimQuery } from '../../graphql/queries/ticketsByOverviewSlim.api.ts'
+import { useSvitimTicketsSeen } from '../../svitim/seen.ts'
 
 interface Props {
   overviewId: string
@@ -30,6 +32,10 @@ const emit = defineEmits<{
 }>()
 const TICKETS_COUNT = 10
 
+// Svitim pro tebe (fork, 22. 10. 2026): zaskrtavatka skupin (Podpora / osobni) a kanal ticketu
+// (pole „kanal“ v objectAttributeValues) pro barevny prouzek -- stejne jako na pocitaci.
+const { groupIds: svitimGroupIds } = useSvitimGroupFilter()
+
 const ticketsQueryVariables = computed(() => {
   return {
     pageSize: TICKETS_COUNT,
@@ -38,6 +44,8 @@ const ticketsQueryVariables = computed(() => {
     orderDirection: props.orderDirection,
     showUpdatedBy: !props.hiddenColumns.includes('updated_by'),
     showPriority: !props.hiddenColumns.includes('priority'),
+    withObjectAttributes: true,
+    ...(svitimGroupIds.value ? { svitimGroupIds: svitimGroupIds.value } : {}),
   }
 })
 
@@ -56,6 +64,17 @@ watchEffect(() => {
 })
 
 const tickets = computed(() => edgesToArray(ticketsResult.value?.ticketsByOverview))
+
+// Svitim pro tebe (fork): neprectene tucne, kanal a osobni skupina barevnym prouzkem vlevo.
+const { isUnread } = useSvitimTicketsSeen(tickets)
+
+const svitimBar = (ticket: (typeof tickets.value)[number]) => {
+  if (ticket.group?.name && ticket.group.name !== 'Podpora') return 'bg-[#a855f7]'
+  const kanal = ticket.objectAttributeValues?.find((value) => value.attribute?.name === 'kanal')?.value
+  if (kanal === 'chat') return 'bg-[#38bdf8]'
+  if (kanal === 'phone') return 'bg-[#22c55e]'
+  return ''
+}
 
 const totalCount = computed(() => ticketsResult.value?.ticketsByOverview.totalCount || 0)
 
@@ -119,7 +138,7 @@ useInfiniteScroll(
         :key="ticket.id"
         :link="`/tickets/${ticket.internalId}`"
       >
-        <TicketItem :entity="ticket" />
+        <TicketItem :entity="ticket" :unread="isUnread(ticket)" :bar-class="svitimBar(ticket)" />
       </CommonLink>
       <div v-if="canLoadMore" class="mb-4 px-3">
         <FormKit

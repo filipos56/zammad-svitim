@@ -11,6 +11,9 @@ import { type TicketItemData } from './types.ts'
 
 export interface Props {
   entity: TicketItemData
+  // Svitim pro tebe (fork, 22. 10. 2026): neprectene (oranzovy podklad) a prouzek kanalu / osobni.
+  unread?: boolean
+  barClass?: string
 }
 
 const props = defineProps<Props>()
@@ -27,7 +30,17 @@ const customer = computed(() => {
 </script>
 
 <template>
-  <div class="flex cursor-pointer ltr:pr-3 rtl:pl-3">
+  <div
+    class="relative flex cursor-pointer ltr:pr-3 rtl:pl-3"
+    :class="{ 'bg-gradient-to-r from-[#f59e0b]/25 to-transparent': unread }"
+    :data-svitim-unread="unread ? 'true' : undefined"
+  >
+    <span
+      v-if="barClass"
+      class="absolute inset-y-0 w-[3px] ltr:left-0 rtl:right-0"
+      :class="barClass"
+      aria-hidden="true"
+    />
     <div class="flex w-14 items-center justify-center">
       <CommonIcon
         v-if="entity.aiAgentRunning"
@@ -53,7 +66,10 @@ const customer = computed(() => {
             {{ customer }}
           </template>
         </span>
-        <span class="mb-1 line-clamp-3 text-lg leading-5 font-bold whitespace-normal">
+        <span
+          class="mb-1 line-clamp-3 text-lg leading-5 whitespace-normal"
+          :class="unread ? 'font-extrabold text-white' : 'font-bold'"
+        >
           <slot>
             {{ entity.title }}
           </slot>

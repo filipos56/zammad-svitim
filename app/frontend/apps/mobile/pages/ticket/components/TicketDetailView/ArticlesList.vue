@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/ -->
 
 <script setup lang="ts">
-import { toRef, shallowRef } from 'vue'
+import { computed, onUnmounted, toRef, shallowRef } from 'vue'
 
 import type { TicketArticle, TicketById } from '#shared/entities/ticket/types.ts'
 import { EnumTicketArticleSenderName } from '#shared/graphql/types.ts'
@@ -11,6 +11,7 @@ import CommonSectionPopup from '#mobile/components/CommonSectionPopup/CommonSect
 import { useTicketArticleContext } from '../../composable/useTicketArticleContext.ts'
 import { useTicketArticleRows } from '../../composable/useTicketArticlesRows.ts'
 import { useTicketInformation } from '../../composable/useTicketInformation.ts'
+import { svitimLastCustomerReply } from '../../svitim/reply.ts'
 
 import ArticleBubble from './ArticleBubble.vue'
 import ArticleDeliveryMessage from './ArticleDeliveryMessage.vue'
@@ -30,7 +31,13 @@ const emit = defineEmits<{
   'load-previous': []
 }>()
 
-const { contextOptions, articleContextShown, showArticleContext } = useTicketArticleContext()
+const {
+  contextOptions,
+  articleContextShown,
+  showArticleContext,
+  primaryReply,
+  disposePrimaryReplies,
+} = useTicketArticleContext()
 
 const articlesElement = shallowRef<HTMLElement>()
 
@@ -61,6 +68,32 @@ const remoteContentWarning = (article: TicketArticle): string | undefined => {
 }
 
 const { newArticlesIds } = useTicketInformation()
+
+// Svitim pro tebe (fork, 22. 10. 2026): oranzove tlacitko „Odpověď“ u zpravy (jako na pocitaci)
+// a odpoved na posledni zpravu zakaznika pro spodni tlacitko „Odpověď“.
+const primaryReplies = computed(() => {
+  disposePrimaryReplies()
+  return new Map(
+    props.articles.map((article) => [article.id, primaryReply(article, props.ticket)] as const),
+  )
+})
+
+onUnmounted(disposePrimaryReplies)
+
+const lastCustomerReply = computed(() => {
+  const article = [...props.articles]
+    .reverse()
+    .find(
+      (item) =>
+        item.sender?.name === EnumTicketArticleSenderName.Customer && primaryReplies.value.get(item.id),
+    )
+  return article ? primaryReplies.value.get(article.id) : undefined
+})
+
+svitimLastCustomerReply.value = () => lastCustomerReply.value
+onUnmounted(() => {
+  svitimLastCustomerReply.value = undefined
+})
 
 const markSeen = (id: string) => {
   newArticlesIds.delete(id)
@@ -93,6 +126,8 @@ const markSeen = (id: string) => {
         :remote-content-warning="remoteContentWarning(row.article)"
         :reaction="row.article.preferences?.whatsapp?.reaction?.emoji"
         @seen="markSeen(row.key)"
+        :reply-label="primaryReplies.get(row.article.id)?.label"
+        @reply="primaryReplies.get(row.article.id)?.run()"
         @show-context="showArticleContext(row.article, ticket)"
       />
       <ArticleDeliveryMessage

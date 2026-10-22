@@ -12,6 +12,8 @@ import type { Ref, ShallowRef } from 'vue'
 
 interface ReplyDialogOptions {
   updateFormLocation: (location: string) => void
+  // Svitim pro tebe (fork): tlacitko „Odeslat“ v okne odpovedi.
+  onSend?: () => void
 }
 
 export const useTicketArticleReply = (
@@ -64,7 +66,7 @@ export const useTicketArticleReply = (
     return true
   }
 
-  const openArticleReplyDialog = async ({ updateFormLocation }: ReplyDialogOptions) => {
+  const openArticleReplyDialog = async ({ updateFormLocation, onSend }: ReplyDialogOptions) => {
     if (!ticket.value) return
 
     return articleReplyDialog.open({
@@ -77,6 +79,9 @@ export const useTicketArticleReply = (
       updateFormLocation,
       onDone() {
         rememberArticleFormGroup()
+      },
+      onSend() {
+        onSend?.()
       },
       onDiscard() {
         newTicketArticlePresent.value = false

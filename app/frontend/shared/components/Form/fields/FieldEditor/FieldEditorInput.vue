@@ -7,7 +7,6 @@ import { useEventListener } from '@vueuse/core'
 import { computed, onMounted, onUnmounted, ref, toRef, useTemplateRef, watch } from 'vue'
 
 import useValue from '#shared/components/Form/composables/useValue.ts'
-import { useAppName } from '#shared/composables/useAppName.ts'
 import { useAttachments } from '#shared/components/Form/fields/FieldEditor/composables/useAttachments.ts'
 import { useSignatureHandling } from '#shared/components/Form/fields/FieldEditor/composables/useSignatureHandling.ts'
 import { EXTENSION_NAME as userMentionExtensionName } from '#shared/components/Form/fields/FieldEditor/extensions/UserMention.ts'
@@ -87,11 +86,10 @@ const { hasPermission } = useSessionStore()
 const customExtensions = getCustomExtensions(reactiveContext)
 
 // Svitim pro tebe (fork): Enter odesle odpoved jen u typu odpovedi, ktery si o to rekne
-// (meta.submitOnEnter -- typ "Chat") a jen na pocitaci; v mobilu zustava Enter novym radkem.
+// (meta.submitOnEnter -- typ "Chat"). Od 22. 10. 2026 i v mobilu (Filip: funkcne 1 ku 1).
 customExtensions.push(
   SubmitOnEnter.configure({
     isActive: () =>
-      useAppName() === 'desktop' &&
       !!props.context.meta?.submitOnEnter &&
       !props.context.meta.submitOnEnter.disabled,
     submit: () => props.context.node.at('$root')?.submit(),

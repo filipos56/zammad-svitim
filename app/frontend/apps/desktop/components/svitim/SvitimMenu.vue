@@ -6,7 +6,7 @@
 // - upozorneni na chat: zapnout/vypnout vyskakovaci okna prohlizece (poradnik bod 5)
 import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
 
-import { useSvitimChatNotifications } from './useSvitimChatNotifications.ts'
+import { useSvitimChatNotifications } from '#shared/composables/svitim/useSvitimChatNotifications.ts'
 
 const KALENDAR_URL = 'https://svit.musilda.com/apps/calendar/'
 

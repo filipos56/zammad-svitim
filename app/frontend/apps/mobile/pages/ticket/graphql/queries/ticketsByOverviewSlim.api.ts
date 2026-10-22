@@ -7,13 +7,14 @@ import * as VueCompositionApi from 'vue';
 export type ReactiveFunction<TParam> = () => TParam;
 
 export const TicketsByOverviewSlimDocument = gql`
-    query ticketsByOverviewSlim($overviewId: ID!, $orderBy: String, $orderDirection: EnumOrderDirection, $cursor: String, $showPriority: Boolean!, $showUpdatedBy: Boolean!, $pageSize: Int = 10, $withObjectAttributes: Boolean = false) {
+    query ticketsByOverviewSlim($overviewId: ID!, $orderBy: String, $orderDirection: EnumOrderDirection, $cursor: String, $showPriority: Boolean!, $showUpdatedBy: Boolean!, $pageSize: Int = 10, $withObjectAttributes: Boolean = false, $svitimGroupIds: [Int!]) {
   ticketsByOverview(
     overviewId: $overviewId
     orderBy: $orderBy
     orderDirection: $orderDirection
     after: $cursor
     first: $pageSize
+    svitimGroupIds: $svitimGroupIds
   ) {
     totalCount
     edges {
@@ -61,6 +62,7 @@ export const TicketsByOverviewSlimDocument = gql`
           ...objectAttributeValues
         }
         stateColorCode
+        lastContactCustomerAt
       }
       cursor
     }

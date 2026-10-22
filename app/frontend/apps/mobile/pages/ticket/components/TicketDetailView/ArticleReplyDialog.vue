@@ -31,6 +31,7 @@ const emit = defineEmits<{
   'hide-article-form': []
   discard: []
   done: []
+  send: []
 }>()
 
 const label = computed(() => (props.newTicketArticlePresent ? __('Edit reply') : __('Add reply')))
@@ -118,6 +119,15 @@ const close = () => {
   emit('done')
   closeDialog(props.name)
 }
+
+// Svitim pro tebe (fork, 22. 10. 2026): „Odeslat“ rovnou odesle odpoved (jako na pocitaci),
+// misto „Hotovo“ a pak jeste „Uložit“ dole. Jde stisknout, jakmile je odpoved vyplnena --
+// i kdyz text vlozil navrh od AI nebo citace (ty se jako zmena od operatora nepocitaji).
+const canSend = computed(() => !!props.articleFormGroupNode?.context?.state.valid)
+
+const send = () => {
+  emit('send')
+}
 </script>
 
 <template>
@@ -130,13 +140,14 @@ const close = () => {
     <template #after-label>
       <CommonButton
         variant="primary"
-        :disabled="!dialogFormIsDirty"
+        :disabled="!canSend"
         transparent-background
+        data-test-id="svitim-reply-send"
         @pointerdown.stop
-        @click="close()"
-        @keypress.space.prevent="close()"
+        @click="send()"
+        @keypress.space.prevent="send()"
       >
-        {{ $t('Done') }}
+        {{ $t('Send') }}
       </CommonButton>
     </template>
     <div class="w-full p-4">

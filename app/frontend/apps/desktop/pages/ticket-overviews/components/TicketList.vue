@@ -37,7 +37,7 @@ import { useTicketBulkEdit } from '#desktop/components/Ticket/TicketBulkEditFlyo
 import TicketListTable from '#desktop/components/Ticket/TicketListTable.vue'
 import { useElementScroll } from '#desktop/composables/useElementScroll.ts'
 import { useScrollPosition } from '#desktop/composables/useScrollPosition.ts'
-import { useSvitimGroupFilter } from '#desktop/entities/ticket/svitim/groups.ts'
+import { useSvitimGroupFilter } from '#shared/entities/ticket/svitim/groups.ts'
 import { useTicketsCachedByOverviewCache } from '#desktop/entities/ticket/composables/useTicketsCachedByOverviewCache.ts'
 import { useTicketsCachedByOverviewQuery } from '#desktop/entities/ticket/graphql/queries/ticketsCachedByOverview.api.ts'
 import { useTicketOverviewsStore } from '#desktop/entities/ticket/stores/ticketOverviews.ts'

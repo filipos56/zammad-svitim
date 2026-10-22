@@ -10,6 +10,7 @@ import CommonSectionMenu from '#mobile/components/CommonSectionMenu/CommonSectio
 import type { MenuItem } from '#mobile/components/CommonSectionMenu/index.ts'
 import CommonTicketCreateLink from '#mobile/components/CommonTicketCreateLink/CommonTicketCreateLink.vue'
 import { useTicketOverviews } from '#mobile/entities/ticket/composables/useTicketOverviews.ts'
+import SvitimHomeTools from '#mobile/components/svitim/SvitimHomeTools.vue'
 
 const IS_DEV = import.meta.env.DEV
 
@@ -64,6 +65,7 @@ const ticketOverview = computed<MenuItem[]>(() => {
       <CommonInputSearch aria-hidden="true" tabindex="-1" wrapper-class="mb-4" no-border />
     </CommonLink>
     <CommonSectionMenu :items="menu" />
+    <SvitimHomeTools />
     <CommonSectionMenu
       v-if="session.hasPermission(['ticket.agent', 'ticket.customer'])"
       :items="ticketOverview"

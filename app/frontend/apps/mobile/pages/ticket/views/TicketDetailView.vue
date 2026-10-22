@@ -47,6 +47,9 @@ import TicketDetailViewActions from '../components/TicketDetailView/TicketDetail
 import { useTicketArticleReply } from '../composable/useTicketArticleReply.ts'
 import { TICKET_INFORMATION_SYMBOL } from '../composable/useTicketInformation.ts'
 import { useTicketLiveUser } from '../composable/useTicketLiveUser.ts'
+import { svitimLastCustomerReply } from '../svitim/reply.ts'
+import { useSvitimTicketDetail } from '../svitim/ticketDetail.ts'
+import { useSvitimMarkTicketSeen } from '../svitim/seen.ts'
 
 interface Props {
   internalId: string
@@ -86,7 +89,8 @@ ticketQuery.subscribeToMore<TicketUpdatesSubscriptionVariables, TicketUpdatesSub
 const formLocation = ref('body')
 const formVisible = computed(() => formLocation.value !== 'body')
 
-const { form, canSubmit, isDirty, formSubmit, formReset } = useForm()
+const formApi = useForm()
+const { form, canSubmit, isDirty, formSubmit, formReset } = formApi
 
 const { initialTicketValue, isTicketFormGroupValid, editTicket, buildTicketResetValues } =
   useTicketEdit(ticket, form)
@@ -199,8 +203,16 @@ const isFormValid = computed(() => {
   return isTicketFormGroupValid.value && isArticleFormGroupValid.value
 })
 
+// Svitim pro tebe (fork, 22. 10. 2026): „Odeslat“ v okne odpovedi okno zavre a ticket
+// i s odpovedi rovnou ulozi (odesle) -- bez dalsiho „Uložit“ dole.
+const svitimSendReply = async () => {
+  await closeArticleReplyDialog(true)
+  await nextTick()
+  submitForm()
+}
+
 const showArticleReplyDialog = () => {
-  return openArticleReplyDialog({ updateFormLocation })
+  return openArticleReplyDialog({ updateFormLocation, onSend: svitimSendReply })
 }
 
 const { openReplyForm } = useTicketArticleReplyAction(form, showArticleReplyDialog)
@@ -210,9 +222,17 @@ const openArticleReplyForm = () => {
   //   already picked - a forced default would reset it and drop the applied signature.
   const currentArticleType = form.value?.getNodeByName('articleType')?.value as string | undefined
 
-  return openReplyForm({
-    articleType: currentArticleType || (isTicketAgent.value ? 'note' : 'web'),
-  })
+  if (currentArticleType || !isTicketAgent.value)
+    return openReplyForm({ articleType: currentArticleType || 'web' })
+
+  // Svitim pro tebe (fork, 22. 10. 2026): jako na pocitaci -- u chatu odpoved do chatu, jinak
+  //   odpoved na posledni zpravu zakaznika; interni poznamka jen kdyz neni komu odpovedet.
+  if (ticket.value?.createArticleType?.name === 'chat') return openReplyForm({ articleType: 'chat' })
+
+  const lastCustomerReply = svitimLastCustomerReply.value?.()
+  if (lastCustomerReply) return lastCustomerReply.run()
+
+  return openReplyForm({ articleType: 'note' })
 }
 
 const { liveUserList } = useTicketLiveUser(
@@ -295,6 +315,38 @@ const submitForm = () => {
 
   formSubmit()
 }
+
+// Svitim pro tebe (fork, 22. 10. 2026): Uzavřít ticket (az se stitky), automaticke ukladani
+// poli ticketu, Odpověď od AI -- stejne jako na pocitaci.
+const {
+  stitkyVyplnene: svitimStitkyVyplnene,
+  uzavritTicket: svitimUzavritTicket,
+  aiNavrh: svitimAiNavrh,
+  vlozitAiNavrh: svitimVlozitAiNavrh,
+} = useSvitimTicketDetail({
+  ticket,
+  form,
+  formApi,
+  newTicketArticlePresent,
+  editTicket,
+  buildTicketResetValues,
+  openReplyForm,
+  submitForm,
+})
+
+const svitimZkusitUzavrit = () => {
+  if (svitimStitkyVyplnene.value) return svitimUzavritTicket()
+
+  notify({
+    id: 'svitim-labels-missing',
+    type: NotificationTypes.Warn,
+    message: __('Fill in the ticket labels first'),
+  })
+  router.push(`/tickets/${ticket.value?.internalId}/information`)
+}
+
+// Svitim pro tebe (fork): otevreni ticketu v mobilu se zapise jako „prectene“ i pro pocitac.
+useSvitimMarkTicketSeen(ticket)
 
 const ticketEditSchemaData = reactive({
   formLocation,
@@ -379,8 +431,13 @@ const showBottomBanner = computed(() => {
       :can-save="isTicketEditable && isDirty"
       :can-scroll-down="showScrollDown"
       :hidden="!showBottomBanner"
+      :can-ai-reply="isTicketEditable && !!svitimAiNavrh && !articleReplyDialog.isOpened.value"
+      :can-close="isTicketEditable && isTicketAgent && !articleReplyDialog.isOpened.value"
+      :close-blocked="!svitimStitkyVyplnene"
       @reply="openArticleReplyForm()"
       @save="submitForm"
+      @ai-reply="svitimVlozitAiNavrh()"
+      @close-ticket="svitimZkusitUzavrit()"
     />
   </Teleport>
 </template>

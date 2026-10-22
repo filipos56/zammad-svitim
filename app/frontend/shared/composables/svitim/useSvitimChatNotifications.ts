@@ -30,7 +30,8 @@ interface ChatActivity {
 
 const supported = typeof window !== 'undefined' && 'Notification' in window
 
-export const useSvitimChatNotifications = () => {
+// poll: false = jen tlacitko zapnout/vypnout (v mobilu kontroluje chaty AppMobile, at nebezi dvakrat).
+export const useSvitimChatNotifications = ({ poll = true }: { poll?: boolean } = {}) => {
   const router = useRouter()
   const wanted = useLocalStorage('svitim-chat-notifications', true)
   const permission = ref<NotificationPermission | 'unsupported'>(
@@ -81,7 +82,7 @@ export const useSvitimChatNotifications = () => {
     }
   }
 
-  useIntervalFn(check, 15_000)
+  if (poll) useIntervalFn(check, 15_000)
 
   const toggle = async () => {
     if (!supported) return

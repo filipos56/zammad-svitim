@@ -1,0 +1,80 @@
+// Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/
+
+// Svitim pro tebe (fork, 22. 10. 2026): prectene / neprectene tickety i v mobilu.
+// Stejne jako na pocitaci (desktop/entities/ticket/svitim/seen.ts): otevreni ticketu se zapise
+// (mutace ticketSvitimSeen -> recent_views), seznam ticketu ukaze tucne ty, kam zakaznik
+// napsal pozdeji, nez je operator naposledy otevrel. Plati napric mobilem i pocitacem.
+
+import { useIntervalFn } from '@vueuse/core'
+import gql from 'graphql-tag'
+import { onActivated, shallowRef, watch, type Ref } from 'vue'
+
+import type { TicketById } from '#shared/entities/ticket/types.ts'
+import { getApolloClient } from '#shared/server/apollo/client.ts'
+
+const SEEN_MUTATION = gql`
+  mutation ticketSvitimSeen($ticketId: ID!) {
+    ticketSvitimSeen(ticketId: $ticketId) {
+      success
+    }
+  }
+`
+
+const SEEN_QUERY = gql`
+  query ticketsSvitimSeen($ticketInternalIds: [Int!]!) {
+    ticketsSvitimSeen(ticketInternalIds: $ticketInternalIds)
+  }
+`
+
+/** Detail ticketu: zapsat, ze ho operator videl -- pri otevreni i pri nove zprave. */
+export const useSvitimMarkTicketSeen = (ticket: Ref<TicketById | undefined>) => {
+  watch(
+    () => [ticket.value?.id, ticket.value?.articleCount],
+    () => {
+      const ticketId = ticket.value?.id
+      if (!ticketId) return
+      getApolloClient()
+        .mutate({ mutation: SEEN_MUTATION, variables: { ticketId } })
+        .catch(() => undefined)
+    },
+    { immediate: true },
+  )
+}
+
+/** Seznam ticketu: isUnread() pro tucny radek. */
+export const useSvitimTicketsSeen = (
+  items: Ref<{ internalId?: number; lastContactCustomerAt?: string | null }[]>,
+) => {
+  const seen = shallowRef<Record<string, string>>({})
+  const loaded = shallowRef(false)
+
+  const refresh = async () => {
+    const ids = items.value.map((item) => item.internalId).filter((id): id is number => !!id)
+    if (!ids.length) return
+
+    try {
+      const result = await getApolloClient().query({
+        query: SEEN_QUERY,
+        variables: { ticketInternalIds: ids },
+        fetchPolicy: 'no-cache',
+      })
+      seen.value = (result.data?.ticketsSvitimSeen as Record<string, string>) || {}
+      loaded.value = true
+    } catch {
+      // Bez prav nebo pri vypadku: nic netucnit, seznam musi fungovat dal.
+      loaded.value = false
+    }
+  }
+
+  watch(() => items.value.map((item) => item.internalId).join(','), refresh, { immediate: true })
+  onActivated(refresh)
+  useIntervalFn(refresh, 30_000)
+
+  const isUnread = (item: { internalId?: number; lastContactCustomerAt?: string | null }) => {
+    if (!loaded.value || !item.internalId || !item.lastContactCustomerAt) return false
+    const lastSeen = seen.value[String(item.internalId)]
+    return !lastSeen || new Date(item.lastContactCustomerAt) > new Date(lastSeen)
+  }
+
+  return { isUnread }
+}

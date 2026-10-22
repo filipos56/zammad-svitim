@@ -2,7 +2,7 @@
 
 <!-- Svitim pro tebe (fork, 22. 10. 2026): zaskrtavatka skupin nad prehledem ticketu. -->
 <script setup lang="ts">
-import { useSvitimGroupFilter } from '#desktop/entities/ticket/svitim/groups.ts'
+import { useSvitimGroupFilter } from '#shared/entities/ticket/svitim/groups.ts'
 
 const { groups, showFilter, isVisible, isLastVisible, toggle } = useSvitimGroupFilter()
 </script>

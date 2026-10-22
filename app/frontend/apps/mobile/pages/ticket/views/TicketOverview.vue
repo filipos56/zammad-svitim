@@ -15,6 +15,7 @@ import CommonLoader from '#mobile/components/CommonLoader/CommonLoader.vue'
 import CommonSelectPill from '#mobile/components/CommonSelectPill/CommonSelectPill.vue'
 import CommonTicketCreateLink from '#mobile/components/CommonTicketCreateLink/CommonTicketCreateLink.vue'
 import LayoutHeader from '#mobile/components/layout/LayoutHeader.vue'
+import SvitimGroupFilter from '#mobile/components/svitim/SvitimGroupFilter.vue'
 import { useTicketOverviews } from '#mobile/entities/ticket/composables/useTicketOverviews.ts'
 
 import TicketList from '../components/TicketList/TicketList.vue'
@@ -184,6 +185,7 @@ const showRefetch = ref(false)
           :label="columnLabel"
         />
       </div>
+      <SvitimGroupFilter />
     </header>
     <div :style="stickyStyles.body">
       <CommonLoader v-if="loadingOverviews || overviews.length" :loading="loadingOverviews">

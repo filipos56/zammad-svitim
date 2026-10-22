@@ -118,9 +118,43 @@ export const useTicketArticleContext = () => {
     }
   }
 
+  // Svitim pro tebe (fork, 22. 10. 2026): hlavni odpoved (Odpověď / Chat / SMS) jako velke
+  // oranzove tlacitko primo u zpravy, stejne jako na pocitaci (ArticleBubbleActionList).
+  const primaryReplyDisposers: (() => unknown)[] = []
+  const disposePrimaryReplies = () => {
+    primaryReplyDisposers.forEach((callback) => callback())
+    primaryReplyDisposers.length = 0
+  }
+
+  const primaryReply = (article: TicketArticle, ticket: TicketById) => {
+    const action = createArticleActions(ticket, article, 'mobile', {
+      recalculate: () => undefined,
+      onDispose: (callback) => primaryReplyDisposers.push(callback),
+    }).find((item) => SVITIM_HLAVNI_ODPOVED.includes(item.name) && item.perform)
+
+    if (!action?.perform) return undefined
+
+    const { perform } = action
+
+    return {
+      label: action.label,
+      run: () =>
+        perform(ticket, article, {
+          formId: form.value?.formId || '',
+          selection: undefined,
+          openReplyForm,
+          getNewArticleBody,
+        }),
+    }
+  }
+
   return {
     contextOptions,
     articleContextShown,
     showArticleContext,
+    primaryReply,
+    disposePrimaryReplies,
   }
 }
+
+const SVITIM_HLAVNI_ODPOVED = ['email-reply', 'chat', 'sms']

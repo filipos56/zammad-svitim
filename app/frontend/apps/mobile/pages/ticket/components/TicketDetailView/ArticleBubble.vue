@@ -42,11 +42,14 @@ interface Props {
   mediaError?: boolean | null
   bodyRenderingError?: boolean | null
   reaction?: string
+  // Svitim pro tebe (fork): velke oranzove tlacitko hlavni odpovedi (jako na pocitaci).
+  replyLabel?: string
 }
 
 const props = defineProps<Props>()
 const emit = defineEmits<{
   'show-context': []
+  reply: []
   seen: []
 }>()
 
@@ -267,6 +270,16 @@ const onContextClick = () => {
             @keydown.enter.prevent="toggleShowMore()"
           >
             {{ shownMore ? $t('See less') : $t('See more') }}
+          </button>
+          <button
+            v-if="replyLabel"
+            class="flex h-8 items-center gap-1 rounded-md bg-[#f59e0b] px-3 text-sm font-semibold text-black"
+            type="button"
+            data-name="svitim-article-reply"
+            @click="emit('reply')"
+          >
+            <CommonIcon name="reply" size="small" decorative />
+            {{ $t(replyLabel) }}
           </button>
           <button
             :class="[colorClasses, 'flex h-7 w-7 items-center justify-center rounded-md']"

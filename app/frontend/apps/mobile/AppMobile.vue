@@ -22,6 +22,7 @@ import { registerSW } from '#shared/sw/register.ts'
 
 import CommonConfirmation from '#mobile/components/CommonConfirmation/CommonConfirmation.vue'
 import CommonImageViewer from '#mobile/components/CommonImageViewer/CommonImageViewer.vue'
+import SvitimChatNotifications from '#mobile/components/svitim/SvitimChatNotifications.vue'
 import { useConnection } from '#mobile/composables/useConnection.ts'
 
 import { useTicketOverviewsStore } from './entities/ticket/stores/ticketOverviews.ts'
@@ -108,6 +109,7 @@ const transition = VITE_TEST_MODE
 <template>
   <template v-if="application.loaded">
     <CommonNotifications />
+    <SvitimChatNotifications v-if="session.user && session.hasPermission('ticket.agent')" />
     <CommonConfirmation />
     <Teleport to="body">
       <CommonImageViewer />

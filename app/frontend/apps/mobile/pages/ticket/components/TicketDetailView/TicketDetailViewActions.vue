@@ -9,11 +9,17 @@ defineProps<{
   canSave: boolean
   canScrollDown: boolean
   hidden: boolean
+  // Svitim pro tebe (fork, 22. 10. 2026): Odpověď od AI a Uzavřít ticket jako na pocitaci.
+  canAiReply?: boolean
+  canClose?: boolean
+  closeBlocked?: boolean
 }>()
 
 const emit = defineEmits<{
   reply: []
   save: []
+  'ai-reply': []
+  'close-ticket': []
 }>()
 
 // Turn off transitions in test mode.
@@ -74,6 +80,16 @@ const scrollDown = () => {
         </div>
 
         <div class="flex gap-2">
+          <button
+            v-if="canAiReply"
+            type="button"
+            class="flex items-center gap-1 rounded bg-[#7c3aed] px-3 py-1 text-base font-medium text-white select-none"
+            data-test-id="svitim-ai-reply-button"
+            @click="emit('ai-reply')"
+          >
+            <CommonIcon name="smart-assist" size="small" decorative />
+            <span class="line-clamp-1 break-all">{{ $t('AI reply') }}</span>
+          </button>
           <FormKit
             v-if="canReply"
             variant="secondary"
@@ -88,6 +104,17 @@ const scrollDown = () => {
               {{ newArticlePresent ? $t('Edit reply') : $t('Add reply') }}
             </span>
           </FormKit>
+          <button
+            v-if="canClose && !canSave"
+            type="button"
+            class="rounded px-3 py-1 text-base font-medium text-black select-none"
+            :class="closeBlocked ? 'bg-[#86efac]/50' : 'bg-[#86efac]'"
+            :aria-disabled="closeBlocked"
+            data-test-id="svitim-close-ticket"
+            @click="emit('close-ticket')"
+          >
+            {{ $t('Close ticket') }}
+          </button>
           <FormKit
             v-if="canSave"
             variant="submit"

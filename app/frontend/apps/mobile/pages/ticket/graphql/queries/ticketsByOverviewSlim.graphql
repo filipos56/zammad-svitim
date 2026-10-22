@@ -7,6 +7,7 @@ query ticketsByOverviewSlim(
   $showUpdatedBy: Boolean!
   $pageSize: Int = 10
   $withObjectAttributes: Boolean = false
+  $svitimGroupIds: [Int!]
 ) {
   ticketsByOverview(
     overviewId: $overviewId
@@ -14,6 +15,7 @@ query ticketsByOverviewSlim(
     orderDirection: $orderDirection
     after: $cursor
     first: $pageSize
+    svitimGroupIds: $svitimGroupIds
   ) {
     totalCount
     edges {
@@ -61,6 +63,7 @@ query ticketsByOverviewSlim(
           ...objectAttributeValues
         }
         stateColorCode
+        lastContactCustomerAt
       }
       cursor
     }
