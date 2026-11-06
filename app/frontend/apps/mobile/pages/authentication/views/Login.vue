@@ -16,6 +16,8 @@ import type UserError from '#shared/errors/UserError.ts'
 import { EnumPublicLinksScreen } from '#shared/graphql/types.ts'
 import { useApplicationStore } from '#shared/stores/application.ts'
 
+import SvitimTurnstile from '#shared/components/svitim/SvitimTurnstile.vue'
+
 import LoginCredentialsForm from '../components/LoginCredentialsForm.vue'
 import LoginFooter from '../components/LoginFooter.vue'
 import LoginHeader from '../components/LoginHeader.vue'
@@ -121,6 +123,8 @@ const showError = (error: UserError) => {
             @select="updateSecondFactor"
             @use-recovery-code="updateState('recovery-code')"
           />
+          <!-- Svitim pro tebe (fork): ochrana proti robotum (Cloudflare Turnstile). -->
+          <SvitimTurnstile v-if="showPasswordLogin" class="mt-4" />
         </div>
       </div>
       <section

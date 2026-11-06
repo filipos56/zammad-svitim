@@ -19,6 +19,11 @@ class Login extends App.ControllerFullPage
       @navigate '#'
       return
 
+    # Svitim pro tebe (fork): s ochranou Turnstile se prihlasuje jen v novem rozhrani.
+    if @Config.get('svitim_turnstile_site_key')
+      window.location.href = '/desktop/login'
+      return
+
     # show session timeout message on login screen
     data = {}
     if window.location.hash is '#session_timeout'

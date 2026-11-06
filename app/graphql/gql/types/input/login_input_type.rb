@@ -10,5 +10,7 @@ module Gql::Types::Input
     argument :two_factor_authentication, Gql::Types::Input::TwoFactor::AuthenticationInputType, required: false, description: 'Two factor authentication'
     argument :two_factor_recovery, Gql::Types::Input::TwoFactor::RecoveryInputType, required: false, description: 'Two factor recovery'
     argument :remember_me, Boolean, required: false, description: 'Remember me - Session expire date will be set to one year'
+    # Svitim pro tebe (fork): Cloudflare Turnstile (lib/svitim/turnstile.rb).
+    argument :turnstile_token, String, required: false, description: 'Cloudflare Turnstile token (fork)'
   end
 end

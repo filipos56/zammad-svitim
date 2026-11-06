@@ -10,6 +10,7 @@ import { useClearFormInput } from '#shared/components/Form/composables/useClearF
 import Form from '#shared/components/Form/Form.vue'
 import type { FormSubmitData, FormSchemaField, FormValues } from '#shared/components/Form/types.ts'
 import { useForm } from '#shared/components/Form/useForm.ts'
+import SvitimTurnstile from '#shared/components/svitim/SvitimTurnstile.vue'
 import useLoginTwoFactor from '#shared/composables/authentication/useLoginTwoFactor.ts'
 import { useThirdPartyAuthentication } from '#shared/composables/authentication/useThirdPartyAuthentication.ts'
 import type { LoginCredentials } from '#shared/entities/two-factor/types.ts'
@@ -272,6 +273,9 @@ const { switchValue, toggleBetaUiSwitch } = useBetaUi()
           </CommonLink>
         </CommonLabel>
       </section>
+
+      <!-- Svitim pro tebe (fork): ochrana proti robotum (Cloudflare Turnstile). -->
+      <SvitimTurnstile class="mt-3" />
     </template>
 
     <LoginThirdParty

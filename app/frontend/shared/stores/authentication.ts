@@ -18,6 +18,11 @@ import { clearApolloClientStore } from '#shared/server/apollo/client.ts'
 import { MutationHandler } from '#shared/server/apollo/handler/index.ts'
 import { GraphQLErrorTypes } from '#shared/types/error.ts'
 import testFlags from '#shared/utils/testFlags.ts'
+import {
+  resetSvitimTurnstile,
+  svitimTurnstileActive,
+  waitForSvitimTurnstileToken,
+} from '#shared/composables/svitim/turnstile.ts'
 
 import { useApplicationStore } from './application.ts'
 import { resetAndDisposeStores } from './index.ts'
@@ -129,6 +134,12 @@ export const useAuthenticationStore = defineStore(
         login,
         password,
         rememberMe,
+      }
+
+      // Svitim pro tebe (fork): token Cloudflare Turnstile (overuje ho server).
+      if (svitimTurnstileActive()) {
+        loginInput.turnstileToken = await waitForSvitimTurnstileToken()
+        resetSvitimTurnstile()
       }
 
       if (twoFactorAuthentication) {

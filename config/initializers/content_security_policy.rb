@@ -46,7 +46,8 @@ Rails.application.config.content_security_policy do |policy| # rubocop:disable M
   # so newly whitelisted servers take effect without a restart. Returns the list
   # of origins; CSP wraps a proc's array result into individual frame-src sources.
   frame_src = proc do
-    VideoEmbed.frame_src
+    # Svitim pro tebe (fork): okno Cloudflare Turnstile na prihlasovaci strance.
+    [*VideoEmbed.frame_src, 'https://challenges.cloudflare.com']
   end
 
   policy.default_src     :self
@@ -56,7 +57,7 @@ Rails.application.config.content_security_policy do |policy| # rubocop:disable M
   policy.frame_src       frame_src
   policy.img_src         '*', :data, :blob
   policy.object_src      :none
-  policy.script_src      :self, :unsafe_eval
+  policy.script_src      :self, :unsafe_eval, 'https://challenges.cloudflare.com' # Svitim: Turnstile
   policy.style_src       :self, :unsafe_inline
 
   if Rails.env.development?

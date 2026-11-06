@@ -21,6 +21,11 @@ class SessionsController < ApplicationController
 
   # "Create" a login, aka "log the user in"
   def create
+    # Svitim pro tebe (fork): Cloudflare Turnstile -- stare rozhrani ho neumi, proto se z nej
+    # prihlasuje pres /desktop (presmeruje login.coffee); bez tokenu sem robot neprojde.
+    turnstile_error = Svitim::Turnstile.error_for(params[:turnstile_token], Svitim::Turnstile.remote_ip(request))
+    raise Exceptions::NotAuthorized, turnstile_error if turnstile_error
+
     user = authenticate_with_password
     initiate_session_for(user)
 
