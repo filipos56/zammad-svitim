@@ -45,15 +45,17 @@ const canDelete = session.hasPermission('admin')
 const { waitForConfirmation } = useConfirmation()
 const { notify } = useNotifications()
 
-const removeRow = () => {
+// ID ticketu se bere v okamziku kliknuti: behem potvrzovaciho dialogu se radky prehledu
+// mohou preskladat a komponenta pak patri jinemu ticketu (test 30. 11. -- spam sel na jiny ticket).
+const removeRow = (ticketId: string) => {
   const { cache } = getApolloClient()
-  cache.evict({ id: cache.identify({ __typename: 'Ticket', id: props.ticket.id }) })
+  cache.evict({ id: cache.identify({ __typename: 'Ticket', id: ticketId }) })
   cache.gc()
 }
 
-const run = async (mutation: typeof SPAM, field: string) => {
+const run = async (mutation: typeof SPAM, field: string, ticketId: string) => {
   try {
-    const result = await getApolloClient().mutate({ mutation, variables: { ticketId: props.ticket.id } })
+    const result = await getApolloClient().mutate({ mutation, variables: { ticketId } })
     const payload = result.data?.[field]
     if (!payload?.success) throw new Error(payload?.errors?.[0]?.message || 'error')
     return payload
@@ -68,15 +70,16 @@ const run = async (mutation: typeof SPAM, field: string) => {
 }
 
 const markSpam = async () => {
+  const ticketId = props.ticket.id
   const confirmed = await waitForConfirmation(
     __('Mark as spam? The ticket will be closed and the sender blocked.'),
     { headerTitle: __('Spam'), buttonLabel: __('Mark as spam'), buttonVariant: 'danger' },
   )
   if (!confirmed) return
 
-  const payload = await run(SPAM, 'ticketSvitimSpam')
+  const payload = await run(SPAM, 'ticketSvitimSpam', ticketId)
   if (!payload) return
-  removeRow()
+  removeRow(ticketId)
   notify({
     id: 'svitim-row-action',
     type: NotificationTypes.Success,
@@ -86,14 +89,15 @@ const markSpam = async () => {
 }
 
 const remove = async () => {
+  const ticketId = props.ticket.id
   const confirmed = await waitForConfirmation(
     __('Delete this ticket permanently? This cannot be undone.'),
     { headerTitle: __('Delete ticket'), buttonLabel: __('Delete'), buttonVariant: 'danger' },
   )
   if (!confirmed) return
 
-  if (!(await run(DELETE, 'ticketSvitimDelete'))) return
-  removeRow()
+  if (!(await run(DELETE, 'ticketSvitimDelete', ticketId))) return
+  removeRow(ticketId)
   notify({ id: 'svitim-row-action', type: NotificationTypes.Success, message: __('Ticket deleted.') })
 }
 </script>
