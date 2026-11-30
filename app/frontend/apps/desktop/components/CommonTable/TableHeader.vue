@@ -90,6 +90,9 @@ const tableElement = useParentElement(theadElement)
 // FIXME: Temporary initialization to avoid empty reference.
 let headerWidthsRelativeStorage: Ref<Record<string, number>> = ref({})
 
+// Svitim (fork): pevna sirka sloupce Akce (dve male ikony).
+const SVITIM_SIRKA_AKCI = 76
+
 const setHeaderWidths = (reset?: boolean) => {
   if (!tableElement.value || !tableElement.value.parentElement) return
 
@@ -103,6 +106,24 @@ const setHeaderWidths = (reset?: boolean) => {
 
   if (props.tableAttributes.length !== Object.keys(headerWidthsRelativeStorage.value).length)
     shouldReset = true
+
+  // Svitim pro tebe (fork, 30. 11. 2026): sloupec Akce (ikony Spam/Smazat v prehledu) ma pevnou
+  // sirku a ulozene sirky ostatnich sloupcu (z doby pred nim) se zmensi tak, aby se vesel --
+  // jinak pretekal za pravy okraj (test 30. 11.).
+  const rezervaAkce = props.actions ? SVITIM_SIRKA_AKCI : 0
+  const pevne = props.tableAttributes.reduce(
+    (soucet, attribute) => soucet + (attribute.headerPreferences?.displayWidth ?? 0),
+    0,
+  )
+  const relativni = props.tableAttributes.reduce(
+    (soucet, attribute) =>
+      attribute.headerPreferences?.displayWidth
+        ? soucet
+        : soucet + (headerWidthsRelativeStorage.value[attribute.name] ?? 0),
+    0,
+  )
+  const zbyva = tableWidth - rezervaAkce - pevne
+  const meritko = relativni > 0 ? Math.min(1, zbyva / (relativni * tableWidth)) : 1
 
   props.tableAttributes.forEach((tableAttribute) => {
     const header = tableElement.value?.querySelector<HTMLElement>(
@@ -121,7 +142,7 @@ const setHeaderWidths = (reset?: boolean) => {
 
     const headerWidth =
       tableAttribute.headerPreferences?.displayWidth ??
-      Math.max(MINIMUM_COLUMN_WIDTH, headerWidthRelative * tableWidth)
+      Math.max(MINIMUM_COLUMN_WIDTH, headerWidthRelative * tableWidth * meritko)
 
     header.style.width = `${headerWidth}px`
   })
@@ -388,7 +409,13 @@ useOnEmitter('primary-sidebar-transition', () => initializeHeaderWidths())
           @reset="resetHeaderWidths"
         />
       </th>
-      <th v-if="actions" id="actions-header" scope="col" class="h-10 w-0 p-2.5 text-center">
+      <th
+        v-if="actions"
+        id="actions-header"
+        scope="col"
+        class="h-10 p-2.5 text-center"
+        :style="{ width: `${SVITIM_SIRKA_AKCI}px` }"
+      >
         <CommonLabel class="font-normal text-stone-200! dark:text-neutral-500!" size="small"
           >{{ $t('Actions') }}
         </CommonLabel>
