@@ -56,7 +56,7 @@ module Ticket::Article::AddsMetadataEmail
 
   def metadata_email_process_email_address
     # set sender
-    email_address = ticket.group.email_address
+    email_address = svitim_reply_email_address
 
     if !email_address
       raise "No email address found for group '#{ticket.group.fullname}' (#{ticket.group_id})"
@@ -67,8 +67,23 @@ module Ticket::Article::AddsMetadataEmail
   end
 
   def metadata_email_process_from
-    email_address = ticket.group.email_address
+    email_address = svitim_reply_email_address
 
     self.from = Channel::EmailBuild.recipient_line(email_address.sender_display_name(created_by), email_address.email)
+  end
+
+  # Svitim pro tebe (fork, 30. 11. 2026): odpovidat z adresy, na kterou zakaznik napsal
+  # (ruml@svitimprotebe.cz, martinek@svitimprotebe.cz, info@…), ne vzdy z adresy skupiny --
+  # vsechny jsou ve skupine Podpora (Filip). Bere se posledni e-mail od zakaznika; kdyz v jeho
+  # adresatech neni zadna nase aktivni adresa s kanalem, plati adresa skupiny jako dosud.
+  def svitim_reply_email_address
+    @svitim_reply_email_address ||= begin
+      nase = EmailAddress.where(active: true).where.not(channel_id: nil).index_by { |address| address.email.downcase }
+      posledni = ticket.articles
+        .where(sender: Ticket::Article::Sender.lookup(name: 'Customer'), type: Ticket::Article::Type.lookup(name: 'email'))
+        .reorder(id: :desc).first
+      adresati = "#{posledni&.to} #{posledni&.cc}".scan(%r{[\w.+-]+@[\w-]+(?:\.[\w-]+)+}).map(&:downcase)
+      adresati.filter_map { |email| nase[email] }.first || ticket.group.email_address
+    end
   end
 end
