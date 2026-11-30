@@ -66,14 +66,14 @@ watchEffect(() => {
 const tickets = computed(() => edgesToArray(ticketsResult.value?.ticketsByOverview))
 
 // Svitim pro tebe (fork): neprectene tucne, kanal a osobni skupina barevnym prouzkem vlevo.
-const { isUnread } = useSvitimTicketsSeen(tickets)
+const { isUnread, toggleRead } = useSvitimTicketsSeen(tickets)
 
 const svitimBar = (ticket: (typeof tickets.value)[number]) => {
   if (ticket.group?.name && ticket.group.name !== 'Podpora') return 'bg-[#a855f7]'
   const kanal = ticket.objectAttributeValues?.find((value) => value.attribute?.name === 'kanal')?.value
   if (kanal === 'chat') return 'bg-[#38bdf8]'
   if (kanal === 'phone') return 'bg-[#22c55e]'
-  return ''
+  return 'bg-[#f59e0b]'
 }
 
 const totalCount = computed(() => ticketsResult.value?.ticketsByOverview.totalCount || 0)
@@ -138,7 +138,12 @@ useInfiniteScroll(
         :key="ticket.id"
         :link="`/tickets/${ticket.internalId}`"
       >
-        <TicketItem :entity="ticket" :unread="isUnread(ticket)" :bar-class="svitimBar(ticket)" />
+        <TicketItem
+          :entity="ticket"
+          :unread="isUnread(ticket)"
+          :bar-class="svitimBar(ticket)"
+          @toggle-read="toggleRead(ticket)"
+        />
       </CommonLink>
       <div v-if="canLoadMore" class="mb-4 px-3">
         <FormKit

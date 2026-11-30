@@ -22,6 +22,14 @@ const SEEN_MUTATION = gql`
   }
 `
 
+const UNSEEN_MUTATION = gql`
+  mutation ticketSvitimUnseen($ticketId: ID!) {
+    ticketSvitimUnseen(ticketId: $ticketId) {
+      success
+    }
+  }
+`
+
 const SEEN_QUERY = gql`
   query ticketsSvitimSeen($ticketInternalIds: [Int!]!) {
     ticketsSvitimSeen(ticketInternalIds: $ticketInternalIds)
@@ -91,5 +99,31 @@ export const useSvitimTicketsSeen = (
     return !lastSeen || new Date(item.lastContactCustomerAt) > new Date(lastSeen)
   }
 
-  return { isUnread }
+  // Svitim (30. 11. 2026): klik na prouzek prepina prectene / neprectene (Filip).
+  const toggleRead = async (item: {
+    id?: string
+    internalId?: number
+    lastContactCustomerAt?: string | null
+  }) => {
+    if (!item.id || !item.internalId) return
+    const key = String(item.internalId)
+    const unread = isUnread(item)
+    const predtim = seen.value
+    if (unread) {
+      seen.value = { ...seen.value, [key]: new Date().toISOString() }
+    } else {
+      const { [key]: _smazat, ...zbytek } = seen.value
+      seen.value = zbytek
+    }
+    try {
+      await getApolloClient().mutate({
+        mutation: unread ? SEEN_MUTATION : UNSEEN_MUTATION,
+        variables: { ticketId: item.id },
+      })
+    } catch {
+      seen.value = predtim
+    }
+  }
+
+  return { isUnread, toggleRead }
 }

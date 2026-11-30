@@ -18,6 +18,11 @@ export interface Props {
 
 const props = defineProps<Props>()
 
+// Svitim (30. 11. 2026): klik na prouzek vlevo prepina prectene / neprectene (Filip).
+const emit = defineEmits<{
+  toggleRead: []
+}>()
+
 const { stringUpdated } = useEditedBy(toRef(props, 'entity'))
 
 const customer = computed(() => {
@@ -35,12 +40,21 @@ const customer = computed(() => {
     :class="{ 'bg-gradient-to-r from-[#f59e0b]/25 to-transparent': unread }"
     :data-svitim-unread="unread ? 'true' : undefined"
   >
-    <span
-      v-if="barClass"
-      class="absolute inset-y-0 w-[3px] ltr:left-0 rtl:right-0"
-      :class="barClass"
-      aria-hidden="true"
-    />
+    <!-- Svitim (30. 11. 2026): prouzek = neprecteny ticket (barva podle zdroje); siroky klikaci
+         pas (24 px) prepina prectene / neprectene, aby se dal na mobilu trefit prstem. -->
+    <button
+      v-if="barClass !== undefined"
+      type="button"
+      class="absolute inset-y-0 z-10 w-6 ltr:left-0 rtl:right-0"
+      :aria-label="unread ? $t('Mark as read') : $t('Mark as unread')"
+      @click.prevent.stop="emit('toggleRead')"
+    >
+      <span
+        class="absolute inset-y-0 w-1 ltr:left-0 rtl:right-0"
+        :class="unread ? barClass || 'bg-[#f59e0b]' : 'bg-white/10'"
+        aria-hidden="true"
+      />
+    </button>
     <div class="flex w-14 items-center justify-center">
       <CommonIcon
         v-if="entity.aiAgentRunning"

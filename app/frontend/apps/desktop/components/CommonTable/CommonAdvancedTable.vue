@@ -452,29 +452,24 @@ const getLinkColorClasses = (item: TableAdvancedItem) => {
 // pruh vlevo (chat modre, telefon zelene, e-mail bez pruhu). Kanal je vlastni pole "kanal",
 // plni ho most chatu a triggery „Kanál ticketu: …“. Pres box-shadow, aby se to nepralo
 // s prokladanim radku ani se zvyraznenim vybraneho radku (ty pouzivaji background-color).
-// Jemne oranzovy podklad je vyhrazeny pro NEPRECTENE tickety (Filip 4. 10. 2026).
-const channelRowClasses: Record<string, string> = {
-  chat: 'shadow-[inset_3px_0_0_#38bdf8]',
-  phone: 'shadow-[inset_3px_0_0_#22c55e]',
-}
-
-const getChannelRowClasses = (item: TableAdvancedItem) => {
-  if (props.object !== EnumObjectManagerObjects.Ticket) return ''
-
-  // Osobni skupiny (Filip – osobní, pozdeji Tomova; 22. 10. 2026) fialovy pruh -- jsou to
-  // maily, takze se nepotkaji s pruhem chatu / telefonu.
+// Svitim pro tebe (fork, 30. 11. 2026, Filip): prouzek vlevo = NEPRECTENY ticket, barva podle
+// zdroje -- oranzova e-mail Podpora, fialova osobni skupina, modra chat, zelena telefon.
+// Precteny ticket prouzek nema. Klik na prouzek (pas 14 px) prepina prectene / neprectene.
+// Jemne oranzovy podklad + tucne pismo zustava pro neprectene (4. 10. 2026).
+const getStripeClass = (item: TableAdvancedItem) => {
   const skupina = (item as TicketById).group?.name
-  if (skupina && skupina !== 'Podpora') return 'shadow-[inset_3px_0_0_#a855f7]'
+  if (skupina && skupina !== 'Podpora') return 'bg-[#a855f7]'
 
   const kanal = (item as TicketById).objectAttributeValues?.find(
     (value) => value.attribute?.name === 'kanal',
   )?.value
-
-  return typeof kanal === 'string' ? channelRowClasses[kanal] || '' : ''
+  if (kanal === 'chat') return 'bg-[#38bdf8]'
+  if (kanal === 'phone') return 'bg-[#22c55e]'
+  return 'bg-[#f59e0b]'
 }
 
 // Svitim pro tebe (fork): neprectene tickety tucne (poradnik bod 13).
-const { isUnread } = useSvitimTicketsSeen(
+const { isUnread, toggleRead } = useSvitimTicketsSeen(
   loadedItems as unknown as Ref<{ internalId?: number; lastContactCustomerAt?: string | null }[]>,
   () => props.object === EnumObjectManagerObjects.Ticket,
 )
@@ -593,7 +588,6 @@ watch(
         <TableRow
           :item="item"
           :class="[
-            getChannelRowClasses(item),
             {
               '**:font-bold bg-[linear-gradient(90deg,rgba(245,158,11,0.20),rgba(245,158,11,0.08))]':
                 isUnreadTicket(item),
@@ -609,7 +603,27 @@ watch(
           v-on="rowHandlers"
         >
           <template #default="{ isRowSelected }">
-            <td v-if="hasBulkAction" headers="select-header" class="size-10">
+            <td v-if="hasBulkAction" headers="select-header" class="relative size-10 ps-3">
+              <!-- Svitim (30. 11. 2026): klikaci prouzek precteno / neprecteno, zaskrtavatko vedle. -->
+              <button
+                v-if="object === EnumObjectManagerObjects.Ticket"
+                v-tooltip="isUnreadTicket(item) ? $t('Mark as read') : $t('Mark as unread')"
+                type="button"
+                class="group/pruh absolute inset-y-0 start-0 w-3.5 cursor-pointer"
+                :aria-label="isUnreadTicket(item) ? $t('Mark as read') : $t('Mark as unread')"
+                @click.stop="toggleRead(item as unknown as { id: string; internalId?: number; lastContactCustomerAt?: string | null })"
+                @keydown.enter.stop
+              >
+                <span
+                  class="absolute inset-y-0 start-0 w-1"
+                  :class="
+                    isUnreadTicket(item)
+                      ? getStripeClass(item)
+                      : 'bg-transparent group-hover/pruh:bg-neutral-400/50'
+                  "
+                  aria-hidden="true"
+                />
+              </button>
               <CellCheckbox
                 :item="item"
                 :item-ids="checkedItemIds"
