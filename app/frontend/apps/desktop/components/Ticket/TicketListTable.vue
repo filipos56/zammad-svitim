@@ -13,6 +13,8 @@ import { useApplicationStore } from '#shared/stores/application.ts'
 import type { ObjectWithId } from '#shared/types/utils.ts'
 
 import CommonLoader from '#desktop/components/CommonLoader/CommonLoader.vue'
+import SvitimTicketRowActions from '#desktop/components/svitim/SvitimTicketRowActions.vue'
+import type { MenuItem } from '#desktop/components/CommonPopoverMenu/types.ts'
 import CommonAdvancedTable from '#desktop/components/CommonTable/CommonAdvancedTable.vue'
 import CommonTableSkeleton from '#desktop/components/CommonTable/Skeleton/CommonTableSkeleton.vue'
 import CommonTicketPriorityIndicatorIcon from '#desktop/components/CommonTicketPriorityIndicator/CommonTicketPriorityIndicatorIcon.vue'
@@ -39,6 +41,10 @@ const { goToItem, goToItemLinkColumn, loadMore, resort, storageKeyId } = useList
 )
 
 const config = toRef(useApplicationStore(), 'config')
+
+// Svitim pro tebe (fork): sloupec akci se zobrazi jen kdyz je neprazdny seznam -- vlastni obsah
+// (ikony Spam a Smazat) dodava slot #actions.
+const svitimRowActions: MenuItem[] = [{ key: 'svitim', label: __('Actions') }]
 
 /**
  * User can only perform one bulk update task at a time
@@ -170,10 +176,15 @@ const skeletonColumns = computed(() => columnWidths.value.length)
         :storage-key-id="storageKeyId"
         :max-items="maxItems"
         :is-sorting="resorting"
+        :actions="svitimRowActions"
         @load-more="loadMore"
         @click-row="goToItem"
         @sort="resort"
       >
+        <!-- Svitim pro tebe (fork, 30. 11. 2026): ikony Spam a Smazat na konci radku. -->
+        <template #actions="{ item }">
+          <SvitimTicketRowActions :ticket="item as TicketByList" />
+        </template>
         <template #column-cell-priorityIcon="{ item, isRowSelected }">
           <CommonTicketPriorityIndicatorIcon
             :data-priority-ui-color="(item as TicketByList).priority?.uiColor ?? undefined"

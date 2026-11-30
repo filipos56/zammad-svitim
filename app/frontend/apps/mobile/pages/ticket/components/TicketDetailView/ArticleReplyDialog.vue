@@ -120,14 +120,6 @@ const close = () => {
   closeDialog(props.name)
 }
 
-// Svitim pro tebe (fork, 22. 10. 2026): „Odeslat“ rovnou odesle odpoved (jako na pocitaci),
-// misto „Hotovo“ a pak jeste „Uložit“ dole. Jde stisknout, jakmile je odpoved vyplnena --
-// i kdyz text vlozil navrh od AI nebo citace (ty se jako zmena od operatora nepocitaji).
-const canSend = computed(() => !!props.articleFormGroupNode?.context?.state.valid)
-
-const send = () => {
-  emit('send')
-}
 </script>
 
 <template>
@@ -138,16 +130,17 @@ const send = () => {
       </CommonButton>
     </template>
     <template #after-label>
+      <!-- Svitim (30. 11. 2026): odesila zlute „Odeslat“ vpravo dole (spodni lista); tady jen
+           „Hotovo“ = zavrit a nechat odpoved rozepsanou. -->
       <CommonButton
         variant="primary"
-        :disabled="!canSend"
+        :disabled="!dialogFormIsDirty"
         transparent-background
-        data-test-id="svitim-reply-send"
         @pointerdown.stop
-        @click="send()"
-        @keypress.space.prevent="send()"
+        @click="close()"
+        @keypress.space.prevent="close()"
       >
-        {{ $t('Send') }}
+        {{ $t('Done') }}
       </CommonButton>
     </template>
     <div class="w-full p-4">

@@ -391,13 +391,21 @@ const showBottomBanner = computed(() => {
   )
     return false
 
-  return (isTicketEditable.value && isDirty.value) || showReplyButton.value || showScrollDown.value
+  return (
+    (isTicketEditable.value && isDirty.value) ||
+    showReplyButton.value ||
+    showScrollDown.value ||
+    // Svitim: pri otevrene odpovedi je dole zlute „Odeslat“.
+    (isTicketEditable.value && articleReplyDialog.isOpened.value)
+  )
 })
 </script>
 
 <template>
   <RouterView />
   <div class="pb-safe-16"></div>
+  <!-- Svitim: misto pro radek rychleho psani do chatu, at nezakryva posledni zpravu. -->
+  <div v-if="ticket?.createArticleType?.name === 'chat'" class="h-16"></div>
   <!-- submit form is always present in the DOM, so we can access FormKit validity state -->
   <!-- if it's visible, it's moved to the [data-ticket-edit-form] element, which is in TicketInformationDetail -->
   <Teleport v-if="isTicketEditable" :to="formLocation">
@@ -434,6 +442,17 @@ const showBottomBanner = computed(() => {
       :can-ai-reply="isTicketEditable && !!svitimAiNavrh && !articleReplyDialog.isOpened.value"
       :can-close="isTicketEditable && isTicketAgent && !articleReplyDialog.isOpened.value"
       :close-blocked="!svitimStitkyVyplnene"
+      :can-send="isTicketEditable && articleReplyDialog.isOpened.value"
+      :chat-ticket-id="
+        isTicketEditable &&
+        isTicketAgent &&
+        ticket?.createArticleType?.name === 'chat' &&
+        !articleReplyDialog.isOpened.value
+          ? ticket.id
+          : undefined
+      "
+      :send-disabled="!isArticleFormGroupValid"
+      @send="svitimSendReply()"
       @reply="openArticleReplyForm()"
       @save="submitForm"
       @ai-reply="svitimVlozitAiNavrh()"

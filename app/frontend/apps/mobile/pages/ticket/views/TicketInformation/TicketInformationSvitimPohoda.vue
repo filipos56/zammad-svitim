@@ -144,9 +144,15 @@ const objednavky = computed(() => data.value?.objednavky || [])
               <CommonIcon :name="otevrene[o.cislo] ? 'chevron-up' : 'chevron-down'" size="tiny" />
               Zboží ({{ o.zbozi.length }})
             </button>
-            <ul v-if="otevrene[o.cislo]" class="mt-1 flex flex-col gap-0.5 ps-1 text-xs">
-              <li v-for="(p, i) in o.zbozi" :key="i">
-                {{ p.mnozstvi }} {{ p.mj }} {{ p.nazev }}
+            <!-- Svitim (30. 11. 2026): kazda polozka na vlastnim radku oddelena carou, mnozstvi ve vlastnim sloupci. -->
+            <ul v-if="otevrene[o.cislo]" class="mt-1.5 flex flex-col text-sm">
+              <li
+                v-for="(p, i) in o.zbozi"
+                :key="i"
+                class="flex gap-2 border-t border-white/10 py-1 first:border-t-0"
+              >
+                <span class="w-14 shrink-0 font-semibold whitespace-nowrap text-white">{{ p.mnozstvi }} {{ p.mj }}</span>
+                <span>{{ p.nazev }}</span>
               </li>
             </ul>
           </div>

@@ -824,3 +824,39 @@
 @utility focus-visible-app-default {
   @apply focus:outline-transparent focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-blue-800;
 }
+
+/* Svitim pro tebe (fork, 30. 11. 2026): stitky oddelene carou a nadpisem od udaju ticketu
+   (Kanal, Skupina, Vlastnik, Stav, Priorita) a poznamka o AI jen jednou pod stitky
+   misto opakovani u kazdeho pole (Filip). Pole se poznaji podle id "nazev-<uuid>". */
+.formkit-outer:has([id^='stav_zakaznika-']) {
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  border-top: 1px solid rgb(127 127 127 / 0.35);
+  padding-top: 0.75rem;
+}
+
+.formkit-outer:has([id^='stav_zakaznika-'])::before {
+  content: 'Štítky';
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.formkit-outer:has([id^='dokoncil_nakup-']) {
+  flex-wrap: wrap;
+}
+
+.formkit-outer:has([id^='dokoncil_nakup-'])::before {
+  content: 'ⓘ  Štítky výše předvyplňuje AI podle obsahu konverzace. Zkontroluj je prosím před zavřením — za správné vyplnění odpovídáš ty, ne AI.';
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0.75;
+}

@@ -90,6 +90,19 @@ const customer = computed(() => {
               pill
             />
             <CommonTicketPriorityIndicator v-if="isTicketAgent" :priority="ticket.priority" />
+            <!-- Svitim pro tebe (fork, 30. 11. 2026): jako na pocitaci i vychozi priorita
+                 a datum vytvoreni ticketu. -->
+            <div
+              v-if="isTicketAgent && ticket.priority?.defaultCreate"
+              class="rounded bg-blue-highlight px-2 py-1 text-xs leading-2 whitespace-nowrap text-blue uppercase select-none"
+            >
+              {{ $t(ticket.priority.name) }}
+            </div>
+            <div
+              class="rounded bg-gray-highlight px-2 py-1 text-xs leading-2 whitespace-nowrap text-gray uppercase select-none"
+            >
+              {{ $t('Created') }} <CommonDateTime :date-time="ticket.createdAt" />
+            </div>
           </div>
         </div>
         <CommonIcon
