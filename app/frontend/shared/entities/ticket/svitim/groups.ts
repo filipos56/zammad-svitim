@@ -1,13 +1,13 @@
 // Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/
 
-// Svitim pro tebe (fork, 22. 10. 2026): zaskrtavatka skupin nad prehledem ticketu.
-// Filip chce Podporu i svou osobni posta v jednech prehledech a jen si zaskrtavat, co vidi.
-// Pamatuje se SKRYTE skupiny (v prohlizeci), takze nova skupina se ukaze sama od sebe.
-// Filtruje server (argument svitimGroupIds), takze sedi i strankovani a pocet ticketu.
+// Svitim pro tebe (fork, 22. 10. 2026): zaskrtavatka skupin nad prehledy ticketu.
+// Filip chce Podporu i svou osobni postu v jednech prehledech a jen si zaskrtavat, co vidi.
+// Od 30. 11. 2026 se SKRYTE skupiny ukladaji na server (nastaveni uzivatele): plati pro
+// pocitac i mobil a server podle nich pocita i pocty ticketu u prehledu. Seznam ticketu
+// filtruje server (argument svitimGroupIds), takze sedi i strankovani.
 
-import { useLocalStorage } from '@vueuse/core'
 import gql from 'graphql-tag'
-import { computed, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 import { getApolloClient } from '#shared/server/apollo/client.ts'
 
@@ -22,8 +22,19 @@ const GROUPS_QUERY = gql`
   }
 `
 
+const HIDDEN_MUTATION = gql`
+  mutation ticketSvitimHiddenGroups($groupIds: [Int!]!) {
+    ticketSvitimHiddenGroups(groupIds: $groupIds) {
+      success
+    }
+  }
+`
+
+// Dotazy s pocty ticketu u prehledu (pocitac i mobil) -- po zmene zaskrtnuti hned znovu.
+const COUNT_QUERIES = ['overviewsWithCachedCount', 'ticketOverviewTicketCount', 'ticketOverviews']
+
 const groups = shallowRef<SvitimGroup[]>([])
-const hiddenGroupIds = useLocalStorage<number[]>('svitim-skryte-skupiny', [])
+const hiddenGroupIds = ref<number[]>([])
 let loaded = false
 
 const loadGroups = () => {
@@ -33,11 +44,27 @@ const loadGroups = () => {
   getApolloClient()
     .query({ query: GROUPS_QUERY, fetchPolicy: 'network-only' })
     .then((result) => {
-      groups.value = result.data?.ticketsSvitimGroups ?? []
+      const data = result.data?.ticketsSvitimGroups
+      // Starsi server vracel jen pole skupin.
+      groups.value = (Array.isArray(data) ? data : data?.groups) ?? []
+      hiddenGroupIds.value = Array.isArray(data) ? [] : (data?.hidden ?? [])
     })
     .catch(() => {
       loaded = false
     })
+}
+
+const saveHidden = async () => {
+  try {
+    await getApolloClient().mutate({
+      mutation: HIDDEN_MUTATION,
+      variables: { groupIds: hiddenGroupIds.value },
+    })
+  } finally {
+    getApolloClient()
+      .refetchQueries({ include: COUNT_QUERIES })
+      .catch(() => undefined)
+  }
 }
 
 export const useSvitimGroupFilter = () => {
@@ -65,12 +92,11 @@ export const useSvitimGroupFilter = () => {
   const toggle = (id: number) => {
     if (isLastVisible(id)) return
 
-    if (isVisible(id)) {
-      hiddenGroupIds.value = [...hiddenGroupIds.value, id]
-      return
-    }
+    hiddenGroupIds.value = isVisible(id)
+      ? [...hiddenGroupIds.value, id]
+      : hiddenGroupIds.value.filter((hiddenId) => hiddenId !== id)
 
-    hiddenGroupIds.value = hiddenGroupIds.value.filter((hiddenId) => hiddenId !== id)
+    saveHidden()
   }
 
   return { groups, showFilter, groupIds, isVisible, isLastVisible, toggle }

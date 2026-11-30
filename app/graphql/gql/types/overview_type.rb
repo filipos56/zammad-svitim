@@ -70,15 +70,15 @@ module Gql::Types
     end
 
     def ticket_count
-      ::Ticket::Overviews
-        .tickets_for_overview(object, context.current_user)
+      # Svitim (30. 11. 2026): pocet jen ze zaskrtnutych skupin (lib/svitim/group_filter.rb).
+      Svitim::GroupFilter.apply(::Ticket::Overviews.tickets_for_overview(object, context.current_user), context.current_user)
         .unscope(:order)
         .count(:all)
         .count # double-count due to grouping in underlying scope
     end
 
     def cached_ticket_count(cache_ttl:)
-      cache_key = "OverviewType.cached_ticket_count(overview:#{object.id},cache_ttl:#{cache_ttl})-#{object_cache_key(object)}"
+      cache_key = "OverviewType.cached_ticket_count(overview:#{object.id},cache_ttl:#{cache_ttl})-#{object_cache_key(object)}#{Svitim::GroupFilter.cache_suffix(context.current_user)}"
 
       Rails.cache.fetch(cache_key, expires_in: cache_ttl) do
         ticket_count

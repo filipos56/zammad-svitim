@@ -14,7 +14,10 @@ module Gql::Queries
       ids = context.current_user.group_ids_access(:overview)
       ids = ::Ticket.where(group_id: ids).distinct.pluck(:group_id)
 
-      ::Group.where(id: ids, active: true).order(:name).map { |group| { id: group.id, name: group.name } }
+      groups = ::Group.where(id: ids, active: true).order(:name).map { |group| { id: group.id, name: group.name } }
+
+      # 30. 11. 2026: i skryte skupiny (ulozene u uzivatele, plati pro pocitac i mobil).
+      { groups: groups, hidden: Svitim::GroupFilter.hidden_ids(context.current_user) }
     end
   end
 end

@@ -5,6 +5,7 @@ import { computed } from 'vue'
 
 import { useSessionStore } from '#shared/stores/session.ts'
 
+import SvitimGroupFilter from '#desktop/components/svitim/SvitimGroupFilter.vue'
 import TicketOverviewsList from '#desktop/pages/ticket-overviews/components/TicketOverviewsSidebar/TicketOverviewsList.vue'
 
 const { hasPermission } = useSessionStore()
@@ -30,6 +31,9 @@ const hasOverviewSortingPreference = computed(() =>
         {{ $t('reorder items') }}
       </CommonLabel>
     </CommonLink>
+
+    <!-- Svitim (30. 11. 2026): zaskrtavatka skupin nad seznamem prehledu (Filip), pocty se ridi jimi. -->
+    <SvitimGroupFilter class="border-b border-neutral-100 px-2 pb-2.5 dark:border-gray-900" />
 
     <TicketOverviewsList />
   </section>

@@ -38,6 +38,8 @@ import TicketListTable from '#desktop/components/Ticket/TicketListTable.vue'
 import { useElementScroll } from '#desktop/composables/useElementScroll.ts'
 import { useScrollPosition } from '#desktop/composables/useScrollPosition.ts'
 import { useSvitimGroupFilter } from '#shared/entities/ticket/svitim/groups.ts'
+
+import { svitimPendingTicketIds } from '#desktop/components/svitim/svitimRowActions.ts'
 import { useTicketsCachedByOverviewCache } from '#desktop/entities/ticket/composables/useTicketsCachedByOverviewCache.ts'
 import { useTicketsCachedByOverviewQuery } from '#desktop/entities/ticket/graphql/queries/ticketsCachedByOverview.api.ts'
 import { useTicketOverviewsStore } from '#desktop/entities/ticket/stores/ticketOverviews.ts'
@@ -186,7 +188,12 @@ const loading = ticketsQuery.loading()
 
 const isLoadingTickets = ticketsQuery.loadingWithoutCachedResult()
 
-const tickets = computed(() => edgesToArray(ticketsResult.value?.ticketsCachedByOverview))
+// Svitim (30. 11. 2026): tickety s odlozenym Spam / Smazat se uz nezobrazuji (6 s na „Vrátit zpět“).
+const tickets = computed(() =>
+  edgesToArray(ticketsResult.value?.ticketsCachedByOverview).filter(
+    (ticket) => !svitimPendingTicketIds.has(ticket.id),
+  ),
+)
 
 onActivated(() => {
   if (foreground.value) return
