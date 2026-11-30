@@ -17,6 +17,8 @@ module Gql::Mutations
       ::RecentView.where(created_by_id: context.current_user.id, o_id: ticket.id,
                          recent_view_object_id: ::ObjectLookup.by_name('Ticket')).delete_all
 
+      ::SvitimTicketSeen.unmark(context.current_user.id, ticket.id)
+
       { success: true }
     end
   end

@@ -14,10 +14,10 @@ module Gql::Queries
     requires_permission 'ticket.agent'
 
     def resolve(ticket_internal_ids:)
-      ::RecentView
-        .where(created_by_id: context.current_user.id, o_id: ticket_internal_ids.first(500),
-               recent_view_object_id: ::ObjectLookup.by_name('Ticket'))
-        .pluck(:o_id, :updated_at)
+      # 30. 11. 2026: z trvale evidence svitim_ticket_seens (recent_views se po 3 mesicich mazou).
+      ::SvitimTicketSeen
+        .where(user_id: context.current_user.id, ticket_id: ticket_internal_ids.first(500))
+        .pluck(:ticket_id, :seen_at)
         .to_h { |id, at| [id.to_s, at.iso8601] }
     end
   end

@@ -15,6 +15,8 @@ module Gql::Mutations
 
     def resolve(ticket:)
       ::RecentView.log(ticket, context.current_user)
+      # 30. 11. 2026: trvala evidence (recent_views Zammad po 3 mesicich maze).
+      ::SvitimTicketSeen.mark(context.current_user.id, ticket.id)
 
       { success: true }
     end
