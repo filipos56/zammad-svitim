@@ -9,5 +9,8 @@ export default function register(config: InMemoryCacheConfig): InMemoryCacheConf
     'overviewId',
     'orderBy',
     'orderDirection',
+    // Svitim pro tebe (fork, 30. 11. 2026): zaskrtavatka skupin -- bez toho mobil po prepnuti
+    // skupin vratil seznam z mezipameti a nic se neskrylo.
+    'svitimGroupIds',
   ])
 }
