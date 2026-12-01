@@ -149,13 +149,14 @@ onBeforeUnmount(() => {
         {{ $t('Download') }}
       </CommonButton>
       <CommonButton
-        variant="tertiary"
+        class="bg-[#c0392b]! px-4! py-2! text-base! font-bold text-white! hover:bg-[#a93226]!"
         size="large"
-        icon="x-lg"
+        prefix-icon="x-lg"
         :aria-label="$t('Close')"
         data-test-id="svitim-pdf-close"
         @click="zavrit"
-      />
+        >{{ $t('Close') }}</CommonButton
+      >
     </div>
     <div class="flex-1 overflow-y-auto py-4" @click.self="zavrit">
       <p v-if="nacitam" class="text-center text-sm text-white">{{ $t('Loading…') }}</p>

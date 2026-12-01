@@ -84,14 +84,15 @@ const isRtl = computed(() => localeData.value?.dir === 'rtl')
     </template>
 
     <template #close-btn="{ close }">
+      <!-- Svitim (Filip 1. 12. 2026): krizek byl na tmavem pozadi skoro neviditelny -> cervene tlacitko „Zavřít“. -->
       <CommonButton
         v-tooltip="$t('Close image preview')"
-        class="absolute top-4 ltr:right-4 rtl:left-4"
-        variant="tertiary"
-        size="medium"
-        icon="x-lg"
+        class="absolute top-4 bg-[#c0392b]! px-4! py-2! text-base! font-bold text-white! hover:bg-[#a93226]! ltr:right-4 rtl:left-4"
+        size="large"
+        prefix-icon="x-lg"
         @click="close"
-    /></template>
+        >{{ $t('Close') }}</CommonButton
+    ></template>
   </VueEasyLightbox>
 </template>
 
