@@ -383,6 +383,18 @@ const isBelowHalfScreen = computed(() => {
 
 const onCloseDropdown = () => {
   clearChildOptions()
+  // Svitim (Filip 1. 12. 2026): rozepsana e-mailova adresa se prevezme i bez Enteru -- pri
+  //   opusteni pole se preda stejne jako Tab (pole Komu / Kopie / Zakaznik ji pridaji, kdyz je
+  //   to platny e-mail; jinym polim se nic nedeje).
+  if (filter.value.trim())
+    emit(
+      'keydown-filter-input',
+      new KeyboardEvent('keydown', { key: 'Tab' }),
+      filter.value.trim(),
+      { ...autocompleteOptionValueLookup.value, ...optionValueLookup.value },
+      selectNewOption,
+      clearFilter,
+    )
   clearFilter()
   deactivateTabTrap()
   emit('close-select-dropdown')

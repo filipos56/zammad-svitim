@@ -38,14 +38,6 @@ const akce = (druh: 'spam' | 'delete') => {
 <template>
   <div class="flex items-center gap-1">
     <CommonButton
-      v-tooltip="$t('Mark as spam')"
-      :aria-label="$t('Mark as spam')"
-      icon="exclamation-triangle"
-      size="medium"
-      variant="neutral"
-      @click="akce('spam')"
-    />
-    <CommonButton
       v-if="uzavreni"
       v-tooltip="lzeUzavrit ? $t('Close ticket') : $t('Fill in the ticket labels first')"
       :aria-label="$t('Close ticket')"
@@ -54,6 +46,14 @@ const akce = (druh: 'spam' | 'delete') => {
       variant="neutral"
       :disabled="!lzeUzavrit"
       @click="uzavreni.uzavrit()"
+    />
+    <CommonButton
+      v-tooltip="$t('Mark as spam')"
+      :aria-label="$t('Mark as spam')"
+      icon="exclamation-triangle"
+      size="medium"
+      variant="neutral"
+      @click="akce('spam')"
     />
     <CommonButton
       v-if="canDelete"

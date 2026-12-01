@@ -424,7 +424,7 @@ const submitCreateTicket = async (event: FormSubmitData<TicketFormData>) => {
         type="submit"
         :form="formNodeId"
         :disabled="isDisabled"
-        >{{ $t('Create') }}</CommonButton
+        >{{ $t('Send') }}</CommonButton
       >
     </template>
   </LayoutContent>
