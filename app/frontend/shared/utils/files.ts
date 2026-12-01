@@ -7,7 +7,7 @@ import log from './log.ts'
 
 import type { Except } from 'type-fest'
 
-export type FilePreview = 'image' | 'calendar'
+export type FilePreview = 'image' | 'calendar' | 'pdf'
 
 export interface ImageFileData {
   name: string
@@ -221,6 +221,8 @@ export const canPreviewFile = (type?: Maybe<string>): FilePreview | false => {
 
   if (allowedImageTypes().includes(contentType)) return 'image'
   if (contentType === 'text/calendar') return 'calendar'
+  // Svitim (1. 12. 2026): PDF = nahled v okne (pdf.js), ne stahovani.
+  if (contentType === 'application/pdf') return 'pdf'
 
   return false
 }

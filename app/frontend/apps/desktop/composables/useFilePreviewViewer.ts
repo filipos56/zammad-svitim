@@ -44,9 +44,24 @@ export const useFilePreviewViewer = (viewFiles: MaybeRef<ViewerFile[]>) => {
       import('#desktop/components/CommonCalendarPreviewFlyout/CommonCalendarPreviewFlyout.vue'),
   })
 
+  // Svitim (1. 12. 2026): nahled PDF bez stahovani.
+  const pdfPreviewFlyout = useFlyout({
+    name: 'svitim-pdf-preview',
+    component: () =>
+      import('#desktop/components/SvitimPdfPreviewFlyout/SvitimPdfPreviewFlyout.vue'),
+  })
+
   const showPreview = (type: FilePreview, filePreviewfile: ViewerFile) => {
     if (type === 'image') {
       showImage(filePreviewfile)
+    }
+
+    if (type === 'pdf') {
+      pdfPreviewFlyout.open({
+        fileId: filePreviewfile.id,
+        fileType: filePreviewfile.type,
+        fileName: filePreviewfile.name,
+      })
     }
 
     if (type === 'calendar') {

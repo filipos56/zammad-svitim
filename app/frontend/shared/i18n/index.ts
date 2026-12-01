@@ -42,7 +42,13 @@ export class I18N {
   }
 
   relativeDateTime(dateTimeString: string, baseDate?: Date): string {
-    return dates.relativeDateTime(dateTimeString, baseDate || reactiveNow.value, this.translator)
+    // Svitim (Filip 1. 12. 2026): starsi (nebo vzdalenejsi) nez 24 h -> vzdy datum a cas,
+    // relativne („před 3 hodinami“) jen v ramci poslednich 24 hodin. Plati pro cely Zammad.
+    const zaklad = baseDate || reactiveNow.value
+    if (Math.abs(zaklad.getTime() - new Date(dateTimeString).getTime()) > 24 * 3600 * 1000) {
+      return this.dateTime(dateTimeString)
+    }
+    return dates.relativeDateTime(dateTimeString, zaklad, this.translator)
   }
 
   setTranslationMap(map: TranslationMap): void {
