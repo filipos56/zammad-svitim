@@ -321,6 +321,40 @@ const user = toRef(useSessionStore(), 'user')
 // Scrolling position is preserved when user visits another page and returns to overview page
 const { scrollPosition, restoreScrollPosition } = useScrollPosition(scrollContainerElement)
 
+// Svitim (1. 12. 2026): po navratu z ticketu (napr. „Uzavřít ticket“) obnovit pozici, kde byl
+// Filip v prehledu. Upstream ji obnovi hned pri aktivaci, ale seznam se pak znovu nacita
+// (refetch) a prohlizec posune nahoru. Proto zkouset az 4 s, dokud je seznam dost dlouhy;
+// kdyz chybi dalsi stranka, dotahnout ji. Kdyz uzivatel mezitim sam roluje, prestat.
+const svitimObnovPozici = async () => {
+  const cil = scrollPosition.value
+  const el = scrollContainerElement.value
+  if (!cil || !el) return
+  let rucne = false
+  const stop = () => {
+    rucne = true
+  }
+  el.addEventListener('wheel', stop, { once: true, passive: true })
+  el.addEventListener('touchmove', stop, { once: true, passive: true })
+  for (let pokus = 0; pokus < 40 && !rucne; pokus += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((hotovo) => {
+      setTimeout(hotovo, 100)
+    })
+    if (rucne) break
+    if (el.scrollHeight - el.clientHeight >= cil) {
+      el.scrollTop = cil
+      if (pokus >= 10) break // seznam uz 1 s stoji, pozice drzi
+    } else if (pagination.hasNextPage && !pagination.loadingNewPage) {
+      // eslint-disable-next-line no-await-in-loop
+      await loadMore()
+    }
+  }
+  el.removeEventListener('wheel', stop)
+  el.removeEventListener('touchmove', stop)
+}
+
+onActivated(svitimObnovPozici)
+
 const resetScrollPosition = () => {
   scrollPosition.value = 0
   restoreScrollPosition()
