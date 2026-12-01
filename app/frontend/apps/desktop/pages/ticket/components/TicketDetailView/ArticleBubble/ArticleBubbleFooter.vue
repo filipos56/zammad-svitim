@@ -5,6 +5,9 @@ import { type AttachmentWithUrls } from '#shared/composables/useAttachments.ts'
 import type { TicketArticle } from '#shared/entities/ticket/types.ts'
 import type { FilePreview } from '#shared/utils/files.ts'
 
+import { useApplicationStore } from '#shared/stores/application.ts'
+
+import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
 import CommonFileList from '#desktop/components/CommonFileList/CommonFileList.vue'
 
 interface Props {
@@ -12,7 +15,14 @@ interface Props {
   articleAttachments: AttachmentWithUrls[]
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+// Svitim (Filip 1. 12. 2026): „Stáhnout vše“ -- vsechny prilohy zpravy jako jeden ZIP. Stejne velke
+//   jako „Odpověď“, ale sede (hlavni tlacitko zustava Odpověď). Jen kdyz jsou aspon 2 prilohy.
+const svitimStahnoutVse = () => {
+  const api = useApplicationStore().config.api_path
+  window.location.href = `${api}/svitim/ticket_articles/${props.article.internalId}/attachments_zip`
+}
 
 defineEmits<{
   preview: [type: FilePreview, file: AttachmentWithUrls]
@@ -24,10 +34,18 @@ defineEmits<{
     v-if="articleAttachments.length > 0"
     class="flex flex-col gap-1 bg-blue-300 p-3 dark:bg-stone-700"
   >
-    <div class="flex flex-row">
+    <div class="flex flex-row items-center justify-between gap-2">
       <CommonLabel prefix-icon="paperclip" size="small">
         {{ $t('%s attached file(s)', articleAttachments.length) }}
       </CommonLabel>
+      <CommonButton
+        v-if="articleAttachments.length >= 2"
+        class="bg-neutral-500! px-3! py-1.5! text-sm! font-semibold text-white! hover:bg-neutral-600! print:hidden"
+        prefix-icon="download"
+        size="large"
+        @click="svitimStahnoutVse"
+        >{{ $t('Download all (%s)', articleAttachments.length) }}</CommonButton
+      >
     </div>
     <!-- Remove the bg and padding to allow parent styling to take effect, without clashing colors -->
     <CommonFileList
