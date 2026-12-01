@@ -34,6 +34,10 @@ const props = defineProps<Props>()
 
 const { showMetaInformation, toggleHeader } = useBubbleHeader()
 
+// Svitim (Filip 1. 12. 2026): u e-mailu je horni radek s Od / Komu / Kopie vzdy rozbaleny
+//   (na prvni pohled je videt, jestli je mail pro mne, nebo jsem jen v kopii). Kliknutim jde sbalit.
+if (props.article.type?.name === 'email') showMetaInformation.value = true
+
 const toggleHeaderFromKeyboard = () => {
   toggleHeader(new MouseEvent('click'))
 }
