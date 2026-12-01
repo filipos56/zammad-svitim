@@ -7,7 +7,6 @@ import { useTicketArticleReplyAction } from '#shared/entities/ticket/composables
 import type { TicketArticle } from '#shared/entities/ticket/types.ts'
 import { createArticleActions } from '#shared/entities/ticket-article/action/plugins/index.ts'
 import { getArticleSelection } from '#shared/entities/ticket-article/composables/getArticleSelection.ts'
-import { useApplicationStore } from '#shared/stores/application.ts'
 import log from '#shared/utils/log.ts'
 
 import CommonActionMenu from '#desktop/components/CommonActionMenu/CommonActionMenu.vue'
@@ -38,14 +37,6 @@ const { getNewArticleBody, openReplyForm } = useTicketArticleReplyAction(
 )
 
 const disposeCallbacks: (() => unknown)[] = []
-
-// Svitim (Filip 1. 12. 2026): „Stáhnout vše“ -- vsechny prilohy zpravy jako jeden ZIP. Jen kdyz
-//   ma zprava aspon 2 prilohy; nenapadne tlacitko vedle hlavniho „Odpověď“.
-const svitimPocetPriloh = computed(() => props.article.attachmentsWithoutInline?.length ?? 0)
-const svitimStahnoutVse = () => {
-  const api = useApplicationStore().config.api_path
-  window.location.href = `${api}/svitim/ticket_articles/${props.article.internalId}/attachments_zip`
-}
 
 const onDispose = (callback: () => unknown) => {
   disposeCallbacks.push(callback)
@@ -154,21 +145,6 @@ const SVITIM_HLAVNI_ODPOVED = ['email-reply', 'chat', 'sms']
         size="large"
         @click="action.onClick"
         >{{ $t(action.label) }}
-      </CommonButton>
-    </div>
-
-    <div
-      v-if="svitimPocetPriloh >= 2"
-      class="order-1 flex items-center"
-      :class="position === 'right' ? 'order-first' : 'order-last'"
-    >
-      <CommonButton
-        class="px-1 py-0.5! text-xs! focus-visible:outline-offset-0! focus-visible:outline-blue-800!"
-        :class="buttonVariantClassExtension"
-        prefix-icon="download"
-        size="large"
-        @click="svitimStahnoutVse"
-        >{{ $t('Download all (%s)', svitimPocetPriloh) }}
       </CommonButton>
     </div>
 
