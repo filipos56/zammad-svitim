@@ -1,7 +1,9 @@
 <!-- Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/ -->
 
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+
+import CommonBreadcrumb from '#desktop/components/CommonBreadcrumb/CommonBreadcrumb.vue'
 
 import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
 import CommonInlineEdit from '#desktop/components/CommonInlineEdit/CommonInlineEdit.vue'
@@ -22,6 +24,13 @@ const {
   updateTitle,
 } = useTopBarHeader()
 
+// Svitim pro tebe (fork, 1. 12. 2026): drobeckova navigace „Tikety > Ticket#…“ i ve sbalene
+// hlavicce (po odrolovani), jako v plne -- „Tikety“ vede zpet na prehledy (Filip).
+const items = computed(() => [
+  { label: 'Tickets', route: '/tickets/view' },
+  { label: ticketNumberWithTicketHook.value || '', noOptionLabelTranslation: true },
+])
+
 const titleLine = useTemplateRef('title-line')
 
 defineExpose({ titleLine })
@@ -33,9 +42,7 @@ defineExpose({ titleLine })
     :class="{ '@7xl:grid-cols-[1fr_minmax(0,56rem)_1fr]': ticket?.organization }"
   >
     <div class="col-start-1 row-start-1 flex items-center gap-1.5">
-      <h1 class="line-clamp-1 text-xs break-all text-black dark:text-white">
-        {{ ticketNumberWithTicketHook }}
-      </h1>
+      <CommonBreadcrumb emphasize-last-item size="small" :items="items" class="flex" />
       <CommonButton
         v-if="ticketNumber"
         v-tooltip="$t('Copy ticket number')"
