@@ -22,6 +22,13 @@ module Gql::Queries
     def resolve(only_in:, search: nil, order_by: nil, order_direction: nil, offset: 0, limit: 10, filter: nil)
       return knowledge_base_answer_result(search, offset:, limit:) if knowledge_base_answers?(only_in)
 
+      # Svitim (Filip 1. 12. 2026): tickety ve vysledcich hledani bez vybraneho razeni od nejnovejsi
+      #   zpravy (posledni kontakt), ne podle shody -- nejcerstvejsi komunikace je nahore.
+      if order_by.blank? && only_in.to_s == 'Ticket'
+        order_by = 'last_contact_at'
+        order_direction = 'DESC'
+      end
+
       search_result = Service::Search
         .with_current_user(context.current_user)
         .execute(

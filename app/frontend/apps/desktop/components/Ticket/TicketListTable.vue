@@ -12,6 +12,9 @@ import { getIdFromGraphQLId } from '#shared/graphql/utils.ts'
 import { useApplicationStore } from '#shared/stores/application.ts'
 import type { ObjectWithId } from '#shared/types/utils.ts'
 
+import CommonLink from '#shared/components/CommonLink/CommonLink.vue'
+import { i18n } from '#shared/i18n.ts'
+
 import CommonLoader from '#desktop/components/CommonLoader/CommonLoader.vue'
 import SvitimTicketRowActions from '#desktop/components/svitim/SvitimTicketRowActions.vue'
 import type { MenuItem } from '#desktop/components/CommonPopoverMenu/types.ts'
@@ -184,6 +187,27 @@ const skeletonColumns = computed(() => columnWidths.value.length)
         <!-- Svitim pro tebe (fork, 30. 11. 2026): ikony Spam a Smazat na konci radku. -->
         <template #actions="{ item }">
           <SvitimTicketRowActions :ticket="item as TicketByList" />
+        </template>
+        <!-- Svitim (1. 12. 2026): ve vysledcich hledani pod nazvem uryvek zpravy s hledanym slovem. -->
+        <template v-if="svitimUryvky" #column-cell-title="{ item }">
+          <div class="flex min-w-0 flex-col py-0.5">
+            <CommonLink
+              v-tooltip.truncate="(item as TicketByList).title"
+              :link="goToItemLinkColumn.getLink(item as ObjectWithId)"
+              internal
+              class="block! truncate text-sm hover:no-underline!"
+              @click.stop
+              @keydown.stop
+              >{{ (item as TicketByList).title }}</CommonLink
+            >
+            <span
+              v-if="svitimUryvky[String((item as TicketByList).internalId)]"
+              v-tooltip="svitimUryvky[String((item as TicketByList).internalId)].text"
+              class="truncate text-xs text-stone-200 dark:text-neutral-500"
+              >{{ i18n.date(svitimUryvky[String((item as TicketByList).internalId)].at) }} ·
+              {{ svitimUryvky[String((item as TicketByList).internalId)].text }}</span
+            >
+          </div>
         </template>
         <template #column-cell-priorityIcon="{ item, isRowSelected }">
           <CommonTicketPriorityIndicatorIcon

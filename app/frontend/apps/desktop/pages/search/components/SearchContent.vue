@@ -35,6 +35,7 @@ import { useDetailSearchLazyQuery } from '#desktop/components/Search/graphql/que
 import { useSearchCountsLazyQuery } from '#desktop/components/Search/graphql/queries/searchCounts.api.ts'
 import { useSearchTaskbarItemStateUpdatesSubscription } from '#desktop/components/Search/graphql/subscriptions/searchTaskbarItemStateUpdates.api.ts'
 import { searchPluginByName, useSearchPlugins } from '#desktop/components/Search/plugins/index.ts'
+import { useSvitimUryvky } from '#desktop/components/svitim/useSvitimUryvky.ts'
 import DragAndDropBulkWrapper from '#desktop/components/Ticket/DragAndDropBulk/DragAndDropBulkWrapper.vue'
 import { useDragAndDropBulk } from '#desktop/components/Ticket/DragAndDropBulk/useDragAndDropBulk.ts'
 import TicketBulkEditButton from '#desktop/components/Ticket/TicketBulkEditButton.vue'
@@ -654,6 +655,13 @@ const searchResultItems = computed(() =>
     : [],
 )
 
+// Svitim (1. 12. 2026): u ticketu pod nazvem uryvek zpravy, kde se hledane slovo naslo.
+const { uryvky: svitimUryvky } = useSvitimUryvky(
+  searchResultItems,
+  currentSearchTerm,
+  computed(() => selectedEntity.value === EnumSearchableModels.Ticket),
+)
+
 const breadcrumbItems = computed(() => [
   { label: __('Search') },
   {
@@ -722,6 +730,7 @@ setOnSuccessCallback(() => {
           :reached-scroll-top="reachedTop"
           :scroll-container="scrollContainerElement"
           :skeleton-loading-count="visibleSkeletonLoadingCount"
+          :svitim-uryvky="selectedEntity === EnumSearchableModels.Ticket ? svitimUryvky : undefined"
           @load-more="fetchNextPage"
           @sort="resort"
         >

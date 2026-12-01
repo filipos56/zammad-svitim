@@ -20,7 +20,8 @@ export default <SearchPlugin>{
   permissions: ['ticket.agent', 'ticket.customer'],
   filterPermissions: ['ticket.agent'],
   detailSearchHeaders: (config) => {
-    const headers = ['stateIcon', 'number', 'title', 'customer', 'group', 'owner', 'created_at']
+    // Svitim (1. 12. 2026): misto „Vytvořeno“ posledni kontakt -- vysledky jsou od nejnovejsi zpravy.
+    const headers = ['stateIcon', 'number', 'title', 'customer', 'group', 'owner', 'last_contact_at']
 
     if (config.ui_ticket_priority_icons) {
       headers.unshift('priorityIcon')

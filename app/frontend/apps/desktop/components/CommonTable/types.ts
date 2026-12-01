@@ -157,6 +157,8 @@ export interface ListTableProps<T> {
   loadingNewPage: boolean
   skeletonLoadingCount?: number
   onLoadMore?: () => Awaitable<void>
+  /** Svitim (1. 12. 2026): uryvky textu u vysledku hledani, klic = internalId ticketu */
+  svitimUryvky?: Record<string, { text: string; at: string }>
 }
 
 export interface ListTableEmits {
