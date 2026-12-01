@@ -79,9 +79,13 @@ export const useSvitimTicketsSeen = (
   useIntervalFn(refresh, 30_000)
 
   const isUnread = (item: { internalId?: number; lastContactCustomerAt?: string | null }) => {
-    if (!loaded.value || !item.internalId || !item.lastContactCustomerAt) return false
+    if (!loaded.value || !item.internalId) return false
     const lastSeen = seen.value[String(item.internalId)]
-    return !lastSeen || new Date(item.lastContactCustomerAt) > new Date(lastSeen)
+    // Svitim (1. 12. 2026): nikdy neotevreny ticket je neprecteny vzdy -- i bez zpravy od
+    // zakaznika (formular z webu chodi z info@, Zammad ho bere jako zpravu agenta).
+    if (!lastSeen) return true
+    if (!item.lastContactCustomerAt) return false
+    return new Date(item.lastContactCustomerAt) > new Date(lastSeen)
   }
 
   // Svitim (30. 11. 2026): klik na prouzek prepina prectene / neprectene (Filip).
