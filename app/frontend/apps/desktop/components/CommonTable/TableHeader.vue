@@ -89,6 +89,10 @@ const tableElement = useParentElement(theadElement)
 
 // FIXME: Temporary initialization to avoid empty reference.
 let headerWidthsRelativeStorage: Ref<Record<string, number>> = ref({})
+// Svitim (Filip 1. 12. 2026): sirky se pri zobrazeni zmensuji meritkem (kvuli sloupci Akce), ulozit
+//   se ale musi bez nej -- jinak se ulozene sirky pri kazdem prepoctu (zmena okna, panel, prehled)
+//   zmensily a nastaveni sloupcu „mizelo“.
+let svitimMeritko = 1
 
 // Svitim (fork): pevna sirka sloupce Akce (dve male ikony).
 const SVITIM_SIRKA_AKCI = 76
@@ -124,6 +128,7 @@ const setHeaderWidths = (reset?: boolean) => {
   )
   const zbyva = tableWidth - rezervaAkce - pevne
   const meritko = relativni > 0 ? Math.min(1, zbyva / (relativni * tableWidth)) : 1
+  svitimMeritko = meritko
 
   props.tableAttributes.forEach((tableAttribute) => {
     const header = tableElement.value?.querySelector<HTMLElement>(
@@ -152,7 +157,10 @@ const storeHeaderWidths = (headerWidths: Record<string, number>) => {
   headerWidthsRelativeStorage.value = Object.keys(headerWidths).reduce(
     (headerWidthsRelative, headerName) => {
       if (!tableElement.value) return headerWidthsRelative
-      headerWidthsRelative[headerName] = headerWidths[headerName] / tableElement.value.clientWidth
+      const pevna = props.tableAttributes.find((a) => a.name === headerName)?.headerPreferences
+        ?.displayWidth
+      headerWidthsRelative[headerName] =
+        headerWidths[headerName] / tableElement.value.clientWidth / (pevna ? 1 : svitimMeritko || 1)
       return headerWidthsRelative
     },
     {} as Record<string, number>,
