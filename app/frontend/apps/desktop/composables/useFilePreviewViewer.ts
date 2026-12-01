@@ -6,6 +6,7 @@ import { useImageViewer } from '#shared/composables/useImageViewer.ts'
 import type { FilePreview } from '#shared/utils/files.ts'
 
 import { useFlyout } from '#desktop/components/CommonFlyout/useFlyout.ts'
+import { svitimPdfNahled } from '#desktop/components/SvitimPdfPreview/svitimPdfPreview.ts'
 
 import type { MaybeRef } from 'vue'
 
@@ -44,24 +45,18 @@ export const useFilePreviewViewer = (viewFiles: MaybeRef<ViewerFile[]>) => {
       import('#desktop/components/CommonCalendarPreviewFlyout/CommonCalendarPreviewFlyout.vue'),
   })
 
-  // Svitim (1. 12. 2026): nahled PDF bez stahovani.
-  const pdfPreviewFlyout = useFlyout({
-    name: 'svitim-pdf-preview',
-    component: () =>
-      import('#desktop/components/SvitimPdfPreviewFlyout/SvitimPdfPreviewFlyout.vue'),
-  })
-
   const showPreview = (type: FilePreview, filePreviewfile: ViewerFile) => {
     if (type === 'image') {
       showImage(filePreviewfile)
     }
 
     if (type === 'pdf') {
-      pdfPreviewFlyout.open({
-        fileId: filePreviewfile.id,
-        fileType: filePreviewfile.type,
-        fileName: filePreviewfile.name,
-      })
+      // Svitim (1. 12. 2026): nahled PDF pres celou obrazovku, zavira se krizkem / Esc.
+      svitimPdfNahled.value = {
+        fileId: filePreviewfile.id || '',
+        fileType: filePreviewfile.type || 'application/pdf',
+        fileName: filePreviewfile.name || 'PDF',
+      }
     }
 
     if (type === 'calendar') {

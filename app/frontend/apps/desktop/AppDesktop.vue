@@ -26,6 +26,7 @@ import {
 } from '#desktop/components/BetaUi/composables/useBetaUiFeedbackConsent.ts'
 import { initializeConfirmationDialog } from '#desktop/components/CommonConfirmationDialog/initializeConfirmationDialog.ts'
 import CommonImageViewer from '#desktop/components/CommonImageViewer/CommonImageViewer.vue'
+import SvitimPdfPreview from '#desktop/components/SvitimPdfPreview/SvitimPdfPreview.vue'
 import { useConnection } from '#desktop/composables/useConnection.ts'
 import { useTicketOverviewsStore } from '#desktop/entities/ticket/stores/ticketOverviews.ts'
 import { useUserCurrentTaskbarTabsStore } from '#desktop/entities/user/current/stores/taskbarTabs.ts'
@@ -137,6 +138,7 @@ useConnection()
     <CommonNotifications />
     <Teleport to="body">
       <CommonImageViewer />
+      <SvitimPdfPreview />
     </Teleport>
     <RouterView />
 
