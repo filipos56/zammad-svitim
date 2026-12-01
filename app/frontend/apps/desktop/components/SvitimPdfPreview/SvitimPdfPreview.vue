@@ -51,8 +51,12 @@ const vykresli = async () => {
   chyba.value = false
   try {
     const pdfjs = await import('pdfjs-dist')
-    const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
-    pdfjs.GlobalWorkerOptions.workerSrc = worker.default
+    // Worker pres Vite „?worker“ = sestaveny jako .js (soubor .mjs posila nginx jako
+    // application/octet-stream a prohlizec ho jako modul odmitne -- test 1. 12. 2026).
+    if (!pdfjs.GlobalWorkerOptions.workerPort) {
+      const { default: PdfWorker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?worker')
+      pdfjs.GlobalWorkerOptions.workerPort = new PdfWorker()
+    }
 
     const odpoved = await fetch(url, { credentials: 'same-origin' })
     if (!odpoved.ok) throw new Error(`HTTP ${odpoved.status}`)
