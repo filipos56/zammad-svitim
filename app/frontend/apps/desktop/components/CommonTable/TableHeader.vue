@@ -93,6 +93,7 @@ let headerWidthsRelativeStorage: Ref<Record<string, number>> = ref({})
 //   se ale musi bez nej -- jinak se ulozene sirky pri kazdem prepoctu (zmena okna, panel, prehled)
 //   zmensily a nastaveni sloupcu „mizelo“.
 let svitimMeritko = 1
+let svitimSirkaTabulky = 0
 
 // Svitim (fork): pevna sirka sloupce Akce (dve male ikony).
 const SVITIM_SIRKA_AKCI = 76
@@ -129,6 +130,7 @@ const setHeaderWidths = (reset?: boolean) => {
   const zbyva = tableWidth - rezervaAkce - pevne
   const meritko = relativni > 0 ? Math.min(1, zbyva / (relativni * tableWidth)) : 1
   svitimMeritko = meritko
+  svitimSirkaTabulky = tableWidth
 
   props.tableAttributes.forEach((tableAttribute) => {
     const header = tableElement.value?.querySelector<HTMLElement>(
@@ -160,7 +162,9 @@ const storeHeaderWidths = (headerWidths: Record<string, number>) => {
       const pevna = props.tableAttributes.find((a) => a.name === headerName)?.headerPreferences
         ?.displayWidth
       headerWidthsRelative[headerName] =
-        headerWidths[headerName] / tableElement.value.clientWidth / (pevna ? 1 : svitimMeritko || 1)
+        headerWidths[headerName] /
+        (svitimSirkaTabulky || tableElement.value.clientWidth) /
+        (pevna ? 1 : svitimMeritko || 1)
       return headerWidthsRelative
     },
     {} as Record<string, number>,
