@@ -10,6 +10,7 @@ import CommonInlineEdit from '#desktop/components/CommonInlineEdit/CommonInlineE
 import OrganizationPopoverWithTrigger from '#desktop/components/Organization/OrganizationPopoverWithTrigger.vue'
 import UserPopoverWithTrigger from '#desktop/components/User/UserPopoverWithTrigger.vue'
 import HighlightMenu from '#desktop/pages/ticket/components/TicketDetailView/TicketDetailTopBar/components/HighlightMenu.vue'
+import SvitimDetailActions from '#desktop/pages/ticket/components/TicketDetailView/TicketDetailTopBar/components/SvitimDetailActions.vue'
 
 import { useTopBarHeader } from './useTopBarHeader.ts'
 
@@ -121,8 +122,11 @@ defineExpose({ titleLine })
       v-if="isTicketAgent && isTicketEditable"
       class="col-start-2 justify-self-end @7xl:col-start-3 @7xl:row-start-1"
     >
-      <!-- Div because we add soon more actions here  -->
-      <HighlightMenu />
+      <!-- Svitim (1. 12. 2026): Spam / Koš vedle zvyrazneni -->
+      <div class="flex items-center gap-2">
+        <SvitimDetailActions />
+        <HighlightMenu />
+      </div>
     </div>
   </header>
 </template>

@@ -11,6 +11,8 @@ import { reactive } from 'vue'
 import { NotificationTypes, useNotifications } from '#shared/components/CommonNotifications/index.ts'
 import { getApolloClient } from '#shared/server/apollo/client.ts'
 
+import { svitimZavritZalozkuTicketu } from './useSvitimZalozky.ts'
+
 const ODLOZENI_MS = 6000
 
 const SPAM = gql`
@@ -71,6 +73,8 @@ export const svitimRowAction = (druh: 'spam' | 'delete', ticketId: string) => {
   if (casovace.has(ticketId)) return
 
   svitimPendingTicketIds.add(ticketId)
+  // Svitim (1. 12. 2026): spam / kos = ticket zmizi i ze zalozek (aktivni zavira detail sam).
+  svitimZavritZalozkuTicketu(ticketId)
 
   const vratit = () => {
     clearTimeout(casovace.get(ticketId))

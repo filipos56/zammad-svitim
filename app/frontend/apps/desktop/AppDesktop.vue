@@ -26,6 +26,7 @@ import {
 } from '#desktop/components/BetaUi/composables/useBetaUiFeedbackConsent.ts'
 import { initializeConfirmationDialog } from '#desktop/components/CommonConfirmationDialog/initializeConfirmationDialog.ts'
 import CommonImageViewer from '#desktop/components/CommonImageViewer/CommonImageViewer.vue'
+import { useSvitimZalozky } from '#desktop/components/svitim/useSvitimZalozky.ts'
 import SvitimPdfPreview from '#desktop/components/SvitimPdfPreview/SvitimPdfPreview.vue'
 import { useConnection } from '#desktop/composables/useConnection.ts'
 import { useTicketOverviewsStore } from '#desktop/entities/ticket/stores/ticketOverviews.ts'
@@ -113,6 +114,7 @@ watch(
 
     useUserCurrentTaskbarTabsStore()
     useTicketOverviewsStore()
+    useSvitimZalozky() // Svitim: uzavreny / smazany ticket zmizi ze zalozek
     initializeDefaultObjectAttributes()
     useAppUsageStore()
     useTicketBulkUpdateStore()

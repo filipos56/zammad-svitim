@@ -1,0 +1,49 @@
+<!-- Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/ -->
+
+<!-- Svitim pro tebe (fork, Filip 1. 12. 2026): Spam a Koš i v detailu ticketu (lista nahore vedle
+     zvyrazneni). Stejne jako v prehledu: bez potvrzeni, 6 s jde akci vratit, ticket se zavre
+     a zmizi ze zalozek, operator se vrati na prehled. -->
+<script setup lang="ts">
+import { useWalker } from '#shared/router/walker.ts'
+import { useSessionStore } from '#shared/stores/session.ts'
+
+import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
+import { svitimRowAction } from '#desktop/components/svitim/svitimRowActions.ts'
+import { svitimZavritZalozkuTicketu } from '#desktop/components/svitim/useSvitimZalozky.ts'
+
+import { useTopBarHeader } from './useTopBarHeader.ts'
+
+const { ticket } = useTopBarHeader()
+const walker = useWalker()
+const canDelete = useSessionStore().hasPermission('admin')
+
+const akce = (druh: 'spam' | 'delete') => {
+  const id = ticket.value?.id
+  if (!id) return
+  svitimRowAction(druh, id)
+  walker.back('/')
+  svitimZavritZalozkuTicketu(id, true)
+}
+</script>
+
+<template>
+  <div class="flex items-center gap-1">
+    <CommonButton
+      v-tooltip="$t('Mark as spam')"
+      :aria-label="$t('Mark as spam')"
+      icon="exclamation-triangle"
+      size="medium"
+      variant="neutral"
+      @click="akce('spam')"
+    />
+    <CommonButton
+      v-if="canDelete"
+      v-tooltip="$t('Delete ticket')"
+      :aria-label="$t('Delete ticket')"
+      icon="trash3"
+      size="medium"
+      variant="neutral"
+      @click="akce('delete')"
+    />
+  </div>
+</template>
