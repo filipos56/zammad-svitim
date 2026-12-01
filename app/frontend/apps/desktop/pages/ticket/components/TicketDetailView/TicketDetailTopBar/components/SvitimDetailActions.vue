@@ -4,6 +4,8 @@
      zvyrazneni). Stejne jako v prehledu: bez potvrzeni, 6 s jde akci vratit, ticket se zavre
      a zmizi ze zalozek, operator se vrati na prehled. -->
 <script setup lang="ts">
+import { computed, inject, type Ref } from 'vue'
+
 import { useWalker } from '#shared/router/walker.ts'
 import { useSessionStore } from '#shared/stores/session.ts'
 
@@ -16,6 +18,13 @@ import { useTopBarHeader } from './useTopBarHeader.ts'
 const { ticket } = useTopBarHeader()
 const walker = useWalker()
 const canDelete = useSessionStore().hasPermission('admin')
+
+// Uzavrit = stejna akce jako zlute tlacitko dole (vcetne brany stitku), viz TicketDetailViewContent.
+const uzavreni = inject<{ uzavrit: () => Promise<void>; lze: Ref<boolean> } | undefined>(
+  'svitimUzavrit',
+  undefined,
+)
+const lzeUzavrit = computed(() => uzavreni?.lze.value ?? false)
 
 const akce = (druh: 'spam' | 'delete') => {
   const id = ticket.value?.id
@@ -35,6 +44,16 @@ const akce = (druh: 'spam' | 'delete') => {
       size="medium"
       variant="neutral"
       @click="akce('spam')"
+    />
+    <CommonButton
+      v-if="uzavreni"
+      v-tooltip="lzeUzavrit ? $t('Close ticket') : $t('Fill in the ticket labels first')"
+      :aria-label="$t('Close ticket')"
+      icon="check-circle-no"
+      size="medium"
+      variant="neutral"
+      :disabled="!lzeUzavrit"
+      @click="uzavreni.uzavrit()"
     />
     <CommonButton
       v-if="canDelete"

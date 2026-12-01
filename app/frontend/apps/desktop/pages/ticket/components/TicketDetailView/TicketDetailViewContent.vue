@@ -769,6 +769,10 @@ const svitimUzavritTicket = async () => {
   checkSubmitEditTicket()
 }
 
+// Svitim (1. 12. 2026): tlacitko „Uzavřít“ i v liste nahore (vedle Spam / Koš) -- stejna akce
+// a stejna brana stitku jako zlute tlacitko dole.
+provide('svitimUzavrit', { uzavrit: svitimUzavritTicket, lze: svitimStitkyVyplnene })
+
 let svitimUkladam = false
 let svitimPosledniReset = 0
 // Otisk poli ticketu (bez rozepsane odpovedi) zapamatovany chvili po nacteni / po ulozeni --
