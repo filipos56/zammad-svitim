@@ -82,19 +82,47 @@ const vykresli = async () => {
       const zaklad = stranka.getViewport({ scale: 1 })
       const pohled = stranka.getViewport({ scale: (sirka / zaklad.width) * hustota })
 
+      // Svitim (Filip 2. 12. 2026): stranka = obrazek (canvas) + nad nim nevidtelna textova vrstva
+      //   pdf.js, aby sel text oznacit mysi a zkopirovat (Ctrl+C).
+      const sirkaCss = Math.floor(pohled.width / hustota)
+      const vyskaCss = Math.floor(pohled.height / hustota)
+      const obal = document.createElement('div')
+      obal.className = 'svitim-pdf-stranka mb-4 bg-white shadow-lg'
+      obal.style.width = `${sirkaCss}px`
+      obal.style.height = `${vyskaCss}px`
+      obal.setAttribute('aria-label', `${cislo} / ${pdf.numPages}`)
+
       const platno = document.createElement('canvas')
       platno.width = Math.floor(pohled.width)
       platno.height = Math.floor(pohled.height)
-      platno.style.width = `${Math.floor(pohled.width / hustota)}px`
-      platno.style.height = `${Math.floor(pohled.height / hustota)}px`
-      platno.className = 'mb-4 bg-white shadow-lg'
-      platno.setAttribute('aria-label', `${cislo} / ${pdf.numPages}`)
-      stranky.value.appendChild(platno)
+      platno.style.width = `${sirkaCss}px`
+      platno.style.height = `${vyskaCss}px`
+      obal.appendChild(platno)
+
+      const textVrstva = document.createElement('div')
+      textVrstva.className = 'textLayer'
+      obal.appendChild(textVrstva)
+      stranky.value.appendChild(obal)
 
       const kontext = platno.getContext('2d')
       if (!kontext) continue
       // eslint-disable-next-line no-await-in-loop
       await stranka.render({ canvasContext: kontext, viewport: pohled }).promise
+
+      try {
+        const pohledCss = stranka.getViewport({ scale: sirka / zaklad.width })
+        obal.style.setProperty('--scale-factor', String(pohledCss.scale))
+        obal.style.setProperty('--total-scale-factor', String(pohledCss.scale))
+        const vrstva = new pdfjs.TextLayer({
+          textContentSource: stranka.streamTextContent(),
+          container: textVrstva,
+          viewport: pohledCss,
+        })
+        // eslint-disable-next-line no-await-in-loop
+        await vrstva.render()
+      } catch {
+        // bez textove vrstvy jde PDF aspon zobrazit
+      }
     }
   } catch {
     if (muj !== beh) return
@@ -167,3 +195,59 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+<style>
+/* Svitim: textova vrstva pdf.js (z pdf_viewer.css, jen to potrebne) -- text je pruhledny, jde oznacit. */
+.svitim-pdf-stranka {
+  position: relative;
+}
+.svitim-pdf-stranka canvas {
+  position: absolute;
+  inset: 0;
+}
+.svitim-pdf-stranka .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
+}
+.svitim-pdf-stranka .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.svitim-pdf-stranka .textLayer > :not(.markedContent),
+.svitim-pdf-stranka .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+}
+.svitim-pdf-stranka .textLayer span.markedContent {
+  top: 0;
+  height: 0;
+}
+.svitim-pdf-stranka .textLayer ::selection {
+  background: rgba(0, 100, 255, 0.35);
+}
+.svitim-pdf-stranka .textLayer br::selection {
+  background: transparent;
+}
+.svitim-pdf-stranka .textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.svitim-pdf-stranka .textLayer.selecting .endOfContent {
+  top: 0;
+}
+</style>
