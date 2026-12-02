@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/ -->
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 
 import { useAttachments } from '#shared/composables/useAttachments.ts'
 import { useReducedMotion } from '#shared/composables/useReducedMotion.ts'
@@ -37,6 +37,10 @@ const { showMetaInformation, toggleHeader } = useBubbleHeader()
 // Svitim (Filip 1. 12. 2026): u e-mailu je horni radek s Od / Komu / Kopie vzdy rozbaleny
 //   (na prvni pohled je videt, jestli je mail pro mne, nebo jsem jen v kopii). Kliknutim jde sbalit.
 if (props.article.type?.name === 'email') showMetaInformation.value = true
+// ... a kliknuti do bubliny ji nesbali (Filip 2. 12. 2026: „hlavička vždy otevřená“).
+watch(showMetaInformation, (otevrena) => {
+  if (!otevrena && props.article.type?.name === 'email') showMetaInformation.value = true
+})
 
 const toggleHeaderFromKeyboard = () => {
   toggleHeader(new MouseEvent('click'))
