@@ -65,6 +65,15 @@ returns
   def sender_display_name(user)
     return name if user.nil? || user.id == 1
 
+    # Svitim pro tebe (fork, Filip 2. 12. 2026): vlastni jmeno odesilatele pro operatora, podle
+    #   adresy, ze ktere mail odchazi. preferences['svitim_odesilatel'] = { 'ruml@torfgroup.cz' =>
+    #   'Filip Ruml', 'default' => 'Filip ze svitimprotebe.cz' }. Kdo ho nema, beze zmeny.
+    vlastni = user.preferences.is_a?(Hash) ? user.preferences['svitim_odesilatel'] : nil
+    if vlastni.is_a?(Hash)
+      jmeno = vlastni[email.to_s.downcase].presence || vlastni['default'].presence
+      return jmeno if jmeno
+    end
+
     user_name = [user.firstname, user.lastname].map { |part| part.to_s.strip }.compact_blank.join(' ')
     return name if user_name.blank?
 
