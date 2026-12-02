@@ -6,6 +6,7 @@ import type { TicketById, TicketArticle } from '#shared/entities/ticket/types.ts
 import { useTicketArticleEmailForwardReplyMutation } from '#shared/entities/ticket-article/graphql/mutations/ticketArticleEmailForwardReply.api.ts'
 import { EnumTicketArticleSenderName, type AddressesField } from '#shared/graphql/types.ts'
 import { MutationHandler } from '#shared/server/apollo/handler/index.ts'
+import { useSessionStore } from '#shared/stores/session.ts'
 import type { ConfigList } from '#shared/types/store.ts'
 
 import { getArticleSelection, getReplyQuoteHeader } from './selection.ts'
@@ -146,7 +147,17 @@ const getRecipientArticle = (ticket: TicketById, article: TicketArticle, all = f
   //   vypadnout (ticket 13253: odpoved sla jen Lucii, chybel Honza z Komu). Plati v celem Zammadu.
   void all
 
+  // ... a bez adres toho, kdo odpovida (jeho e-mail + preferences.svitim_adresy), at si nikdo
+  //   neposila mail sam sobe, i kdyz jeho adresa neni schranka Zammadu.
+  const user = useSessionStore().user
+  const moje = [user?.email, ...((user?.preferences?.svitim_adresy as string[] | undefined) ?? [])]
+    .filter(Boolean)
+    .map((a) => String(a).toLowerCase())
+  moje.forEach((a) => emailsSeen.add(a))
+
   prepareAllEmails(emailsSeen, article, newArticle)
+  newArticle.to = newArticle.to.filter((a) => !moje.includes(a.toLowerCase()))
+  newArticle.cc = newArticle.cc.filter((a) => !moje.includes(a.toLowerCase()))
 
   return newArticle
 }
