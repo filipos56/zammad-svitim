@@ -18,6 +18,7 @@ interface Author {
 interface Entity {
   updatedAt?: string
   updatedBy?: Maybe<Author>
+  lastContactCustomerAt?: Maybe<string>
 }
 
 export const useEditedBy = (entity: Ref<Entity>) => {
@@ -37,6 +38,16 @@ export const useEditedBy = (entity: Ref<Entity>) => {
 
   const stringUpdated = computed(() => {
     if (!date.value) return ''
+    // Svitim (Filip 2. 12. 2026): kdyz posledni zmena ticketu = prichozi zprava zakaznika (do 5 min),
+    //   psat „nová zpráva“ misto „upraveno … uživatelem -“ -- nikdo ticket neupravoval.
+    const { updatedAt, lastContactCustomerAt } = entity.value
+    if (
+      updatedAt &&
+      lastContactCustomerAt &&
+      Math.abs(new Date(updatedAt).getTime() - new Date(lastContactCustomerAt).getTime()) < 5 * 60 * 1000
+    ) {
+      return i18n.t('new message %s', i18n.relativeDateTime(lastContactCustomerAt))
+    }
     if (entity.value.updatedBy?.id === session.user?.id) {
       return i18n.t('edited %s by me', date.value)
     }

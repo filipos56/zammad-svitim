@@ -96,7 +96,7 @@ let svitimMeritko = 1
 let svitimSirkaTabulky = 0
 
 // Svitim (fork): pevna sirka sloupce Akce (dve male ikony).
-const SVITIM_SIRKA_AKCI = 76
+const SVITIM_SIRKA_AKCI = 106
 
 const setHeaderWidths = (reset?: boolean) => {
   if (!tableElement.value || !tableElement.value.parentElement) return

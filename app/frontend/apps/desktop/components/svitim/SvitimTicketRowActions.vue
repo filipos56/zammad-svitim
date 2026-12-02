@@ -8,7 +8,7 @@ import { useSessionStore } from '#shared/stores/session.ts'
 
 import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
 
-import { svitimRowAction } from './svitimRowActions.ts'
+import { svitimRowAction, svitimZavritTicket } from './svitimRowActions.ts'
 
 const props = defineProps<{
   ticket: { id: string; title?: string | null }
@@ -18,12 +18,21 @@ const session = useSessionStore()
 const canDelete = session.hasPermission('admin')
 
 // ID ticketu se bere v okamziku kliknuti (radky prehledu se mohou preskladat).
+const close = () => svitimZavritTicket(props.ticket.id)
 const markSpam = () => svitimRowAction('spam', props.ticket.id)
 const remove = () => svitimRowAction('delete', props.ticket.id)
 </script>
 
 <template>
   <div class="flex items-center justify-center gap-1" @click.stop @keydown.stop>
+    <CommonButton
+      v-tooltip="$t('Close ticket')"
+      :aria-label="$t('Close ticket')"
+      icon="check-circle-no"
+      size="small"
+      variant="neutral"
+      @click="close"
+    />
     <CommonButton
       v-tooltip="$t('Mark as spam')"
       :aria-label="$t('Mark as spam')"

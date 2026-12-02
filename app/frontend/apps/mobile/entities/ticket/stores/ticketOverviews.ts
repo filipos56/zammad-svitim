@@ -65,9 +65,10 @@ export const useTicketOverviewsStore = defineStore('ticketOverviews', () => {
 
   const includedIds = ref(new Set<string>(storage.getOverviews()))
 
-  const includedOverviews = computed(() => {
-    return [...includedIds.value].map((id) => overviewsByKey.value[id]).filter(Boolean)
-  })
+  // Svitim (Filip 2. 12. 2026): mobil ukazuje prehledy ve stejnem poradi a vyberu jako PC
+  //   („změnit pořadí“ v Zammadu na PC se uklada na server) -- vlastni poradi mobilu
+  //   v localStorage se nepouziva.
+  const includedOverviews = computed(() => overviews.value)
 
   const populateIncludeIds = (overviews: TicketOverview[]) => {
     overviews.forEach((overview) => {

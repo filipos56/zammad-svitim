@@ -142,6 +142,11 @@ const getRecipientArticle = (ticket: TicketById, article: TicketArticle, all = f
   }
 
   if (!all) {
+    // Svitim (Filip 2. 12. 2026): i obycejna „Odpověď“ drzi lidi z Kopie (bez nasich adres) --
+    //   jako v Outlooku pri odpovedi v konverzaci, kde nekdo dal kolegy do kopie.
+    if (article.cc) {
+      newArticle.cc = prepareEmails(emailsSeen, getEmailAddresses(article.cc), newArticle.cc)
+    }
     return newArticle
   }
 

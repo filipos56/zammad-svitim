@@ -18,6 +18,12 @@ module Gql::Queries
         return scope.where(id: filter_overviews.pluck(:id))
       end
 
+      # Svitim (Filip 2. 12. 2026): mobil (dotaz ticketOverviews) ukazuje prehledy ve stejnem poradi
+      #   jako PC -- podle osobniho poradi operatora („změnit pořadí“ na PC).
+      if !ignore_user_conditions
+        return Service::User::Overview::List.with_current_user(context.current_user).execute(ignore_user_conditions: false)
+      end
+
       scope
     end
   end

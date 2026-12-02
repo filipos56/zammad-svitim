@@ -102,3 +102,43 @@ export const svitimRowAction = (druh: 'spam' | 'delete', ticketId: string) => {
     }, ODLOZENI_MS),
   )
 }
+
+// Svitim (Filip 2. 12. 2026): „Uzavřít“ v radku prehledu -- hned, bez odkladu (uzavreni jde
+//   kdykoli vratit odpovedi nebo zmenou stavu). Ve skupine Podpora jen s vyplnenymi stitky.
+const CLOSE = gql`
+  mutation ticketSvitimClose($ticketId: ID!) {
+    ticketSvitimClose(ticketId: $ticketId) {
+      success
+      blocked
+      errors {
+        message
+      }
+    }
+  }
+`
+
+export const svitimZavritTicket = async (ticketId: string) => {
+  const { notify } = useNotifications()
+  try {
+    const result = await getApolloClient().mutate({ mutation: CLOSE, variables: { ticketId } })
+    const payload = result.data?.ticketSvitimClose
+    if (payload?.blocked) {
+      notify({
+        id: `svitim-close-${ticketId}`,
+        type: NotificationTypes.Warn,
+        message: __('Fill in the ticket labels first'),
+      })
+      return
+    }
+    if (!payload?.success) throw new Error(payload?.errors?.[0]?.message || 'error')
+    svitimZavritZalozkuTicketu(ticketId)
+    removeFromCache(ticketId)
+    notify({ id: `svitim-close-${ticketId}`, type: NotificationTypes.Success, message: __('Ticket closed.') })
+  } catch {
+    notify({
+      id: `svitim-close-${ticketId}`,
+      type: NotificationTypes.Error,
+      message: __('The action could not be performed.'),
+    })
+  }
+}
