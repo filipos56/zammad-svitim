@@ -141,14 +141,10 @@ const getRecipientArticle = (ticket: TicketById, article: TicketArticle, all = f
     newArticle.to = prepareEmails(emailsSeen, newArticle.to)
   }
 
-  if (!all) {
-    // Svitim (Filip 2. 12. 2026): i obycejna „Odpověď“ drzi lidi z Kopie (bez nasich adres) --
-    //   jako v Outlooku pri odpovedi v konverzaci, kde nekdo dal kolegy do kopie.
-    if (article.cc) {
-      newArticle.cc = prepareEmails(emailsSeen, getEmailAddresses(article.cc), newArticle.cc)
-    }
-    return newArticle
-  }
+  // Svitim (Filip 2. 12. 2026): i obycejna „Odpověď“ drzi VSECHNY prijemce puvodni zpravy --
+  //   odesilatele, ostatni z Komu i lidi z Kopie (bez nasich adres). Nikdo z konverzace nesmi
+  //   vypadnout (ticket 13253: odpoved sla jen Lucii, chybel Honza z Komu). Plati v celem Zammadu.
+  void all
 
   prepareAllEmails(emailsSeen, article, newArticle)
 
