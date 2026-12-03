@@ -472,8 +472,10 @@ defineExpose({ tickets: readonly(tickets) })
           </CommonButton>
         </CommonEmptyMessage>
 
+        <!-- Svitim (Filip 3. 12. 2026): „Prázdný přehled“ jen kdyz se nic nenacita a pocet je 0 --
+             po navratu z ticketu (refetch) to jinak na chvili problikne. -->
         <CommonEmptyMessage
-          v-else
+          v-else-if="!loading && !((overviewCount ?? 0) > 0)"
           class="absolute top-1/2 w-full -translate-y-1/2 text-center ltr:left-1/2 ltr:-translate-x-1/2 rtl:right-1/2 rtl:translate-x-1/2"
           :title="$t('Empty overview')"
           :text="$t('No tickets in this state.')"
