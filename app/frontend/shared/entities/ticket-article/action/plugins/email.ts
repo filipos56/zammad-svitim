@@ -68,7 +68,9 @@ const actionPlugin: TicketArticleActionPlugin = {
       )
     }
 
-    if (isEmail && canReplyAll(article)) {
+    // Svitim (Filip 3. 12. 2026): jen jedno tlacitko „Odpověď“ -- ta uz odpovida vsem (reply.ts),
+    //   kdo nema dostat mail, toho operator smaze z prijemcu. „Odpovědět všem“ se nezobrazuje.
+    if (false && isEmail && canReplyAll(article)) {
       actions.push({
         apps: ['mobile', 'desktop'],
         name: 'email-reply-all',
