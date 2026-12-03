@@ -65,7 +65,7 @@ const PRISTUP = gql`
 const { notify } = useNotifications()
 
 const pozvanka = ref<Pozvanka | null>(null)
-const akce = ref('prijmout_odpoved')
+const akce = ref('prijmout_bez') // Filip 3. 12.: vychozi = prijmout bez odpovedi
 const poznamka = ref('')
 const navrhOd = ref('')
 const navrhDo = ref('')
