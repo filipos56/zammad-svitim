@@ -126,6 +126,25 @@ generate email with S/MIME
       alternative_bodies.add_part html_container
     end
 
+    # Svitim (Filip 3. 12. 2026): odpoved na pozvanku (REPLY / COUNTER) jako cast
+    #   text/calendar; method=... v multipart/alternative -- tak ji Outlook / Exchange / Teams
+    #   rozpozna jako odpoved na schuzku (stejne posila odpoved i Outlook).
+    attr[:attachments]&.each do |priloha|
+      next if priloha.instance_of?(Hash)
+      next if priloha.preferences['svitim_imip'].blank?
+
+      obsah = attachment_content(priloha)
+      next if obsah.nil?
+
+      metoda = priloha.preferences['svitim_imip']
+      kalendar = Mail::Part.new do
+        content_type "text/calendar; charset=UTF-8; method=#{metoda}"
+        content_transfer_encoding 'base64'
+        body obsah.dup.force_encoding('UTF-8')
+      end
+      alternative_bodies.add_part kalendar
+    end
+
     mail.add_part alternative_bodies
 
     # add attachments
