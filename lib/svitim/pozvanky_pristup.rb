@@ -7,7 +7,7 @@ module Svitim
 
     def priloha!(store_id, user, opravneni)
       store = ::Store.find(store_id)
-      raise Svitim::Pozvanky::Chyba, 'not an article attachment' if store.store_object_id != ObjectLookup.by_name('Ticket::Article')
+      raise Svitim::Pozvanky::Chyba, 'not an article attachment' if ::Store::Object.find_by(id: store.store_object_id)&.name != 'Ticket::Article'
 
       clanek = ::Ticket::Article.find(store.o_id)
       raise Exceptions::Forbidden if !TicketPolicy.new(user, clanek.ticket).public_send(opravneni)
