@@ -2,9 +2,8 @@ name: CI
 
 on:
   pull_request:
-  schedule:
-    # Run every on Friday to ensure everything works as expected.
-    - cron:  '0 6 * * 5'
+  # Svitim fork (4. 12. 2026): tydenni beh vypnut -- CI upstreamu u nas kazdy patek padal a posilal mail;
+  # nase testy bezi na serveru (ui-testy pred nasazenim).
 
 jobs:
   CI:
