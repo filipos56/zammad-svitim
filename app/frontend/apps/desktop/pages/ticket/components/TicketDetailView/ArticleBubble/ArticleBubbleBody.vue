@@ -102,6 +102,16 @@ onMounted(() => {
     populateInlineImages(bubbleElement.value)
   }
 })
+
+// Svitim (Filip 4. 12. 2026): prichozi HTML e-maily (Asana, Zasilkovna, newslettery) maji barvy
+//   navrzene pro bile pozadi -- v tmavem rezimu byl text cerny na tmavem (necitelne). Proto se
+//   zobrazuji na bilem podkladu jako v Outlooku.
+const svitimSvetle = computed(
+  () =>
+    props.article.contentType === 'text/html' &&
+    props.article.type?.name === 'email' &&
+    props.article.sender?.name === 'Customer',
+)
 </script>
 
 <template>
@@ -141,7 +151,12 @@ onMounted(() => {
     >
       <!--    Never drop this inner-article-body class used for Highlight feature-->
       <!--    eslint-disable vue/no-v-html-->
-      <section class="inner-article-body" :aria-details="descriptionId" v-html="body" />
+      <section
+        class="inner-article-body"
+        :class="{ 'svitim-html-svetle': svitimSvetle }"
+        :aria-details="descriptionId"
+        v-html="body"
+      />
 
       <div v-if="descriptionId" :id="descriptionId" class="sr-only">
         {{ description }}
@@ -167,6 +182,18 @@ onMounted(() => {
     </CommonLink>
   </article>
 </template>
+
+<style>
+.svitim-html-svetle {
+  background: #fff;
+  color: #1a1a1a;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.svitim-html-svetle a {
+  color: #1a5fb4;
+}
+</style>
 
 <style scoped>
 .inner-article-body {
