@@ -2,7 +2,7 @@
 
 <script setup lang="ts">
 import { cloneDeep, isEqual } from 'lodash-es'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import type { FormRef } from '#shared/components/Form/types.ts'
 import { useConfirmation } from '#shared/composables/useConfirmation.ts'
@@ -48,14 +48,22 @@ const rememberArticleFormData = cloneDeep({
 // marks that opening phase with formNode.context._open (set while opening, cleared once it has
 // settled), so we ignore any commit during it and flag the reply as edited on the first change a
 // user makes afterwards — to any field in the article group.
-if (!props.newTicketArticlePresent && props.articleFormGroupNode) {
-  const groupNode = props.articleFormGroupNode
-  const receipt = groupNode.on('commit', () => {
-    if (groupNode.root.context?._open) return
-    firstChangeDetected.value = true
-    groupNode.off(receipt)
-  })
-  onUnmounted(() => groupNode.off(receipt))
+// Svitim (8. 12. 2026): skupina „article“ muze vzniknout az po otevreni okna -- naslouchat,
+//   jakmile se objevi (driv se posluchac nepripojil a „Hotovo“ zustalo zesvetlene).
+if (!props.newTicketArticlePresent) {
+  watch(
+    () => props.articleFormGroupNode,
+    (groupNode, _old, onCleanup) => {
+      if (!groupNode || firstChangeDetected.value) return
+      const receipt = groupNode.on('commit', () => {
+        if (groupNode.root.context?._open) return
+        firstChangeDetected.value = true
+        groupNode.off(receipt)
+      })
+      onCleanup(() => groupNode.off(receipt))
+    },
+    { immediate: true },
+  )
 }
 
 const dialogFormIsDirty = computed(() => {

@@ -1,6 +1,6 @@
 // Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/
 
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import type { FormRef } from '#shared/components/Form/types.ts'
@@ -24,7 +24,25 @@ export const useTicketArticleReply = (
   const newTicketArticleRequested = ref(false)
   const newTicketArticlePresent = ref(false)
 
+  // Svitim pro tebe (fork, 8. 12. 2026): skupina „article“ ve formulari vznika az po otevreni
+  //   okna odpovedi; getNodeByName neni reaktivni, takze computed zustal na undefined a
+  //   „Odeslat“ i „Hotovo“ byly porad zesvetlene. Pri kazdem novem poli ve formulari prepocitat.
+  const svitimNovePole = ref(0)
+  watch(
+    () => form.value?.formNode,
+    (formNode, _old, onCleanup) => {
+      if (!formNode) return
+      const receipt = formNode.on('child', () => {
+        svitimNovePole.value += 1
+      })
+      onCleanup(() => formNode.off(receipt))
+    },
+    { immediate: true },
+  )
+
   const articleFormGroupNode = computed(() => {
+    // oxlint-disable-next-line no-unused-expressions
+    svitimNovePole.value
     if (!newTicketArticlePresent.value && !newTicketArticleRequested.value) return undefined
 
     return form.value?.getNodeByName('article')
