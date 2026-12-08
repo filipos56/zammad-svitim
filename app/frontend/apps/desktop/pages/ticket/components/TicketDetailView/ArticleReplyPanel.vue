@@ -2,7 +2,7 @@
 
 <script setup lang="ts">
 import { useActiveElement, useLocalStorage, useWindowSize } from '@vueuse/core'
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
 import { useSessionStore } from '#shared/stores/session.ts'
 
@@ -70,6 +70,28 @@ const resetHeight = () => {
 
 const articlePanel = useTemplateRef<HTMLElement>('article-panel')
 
+// Svitim (Filip 8. 12. 2026): cela citace predchozi zpravy v odpovedi je sbalena na par radku,
+//   aby se k tlacitku Odeslat nemuselo dlouho scrollovat. Text citace se odesila cely, skryva se jen
+//   v editoru. Tlacitko „Zobrazit celou citaci“ / „Skrýt citaci“ ji rozbali / sbali.
+const citaceSbalena = ref(true)
+const maCitaci = ref(false)
+let hlidac: MutationObserver | null = null
+const zkontrolujCitaci = () => {
+  maCitaci.value = !!articlePanel.value?.querySelector('.ProseMirror > blockquote')
+}
+onMounted(() => {
+  if (!articlePanel.value) return
+  hlidac = new MutationObserver(zkontrolujCitaci)
+  hlidac.observe(articlePanel.value, { childList: true, subtree: true })
+  zkontrolujCitaci()
+})
+onBeforeUnmount(() => hlidac?.disconnect())
+const rozbalPriKliku = (e: MouseEvent) => {
+  if (!citaceSbalena.value || !maCitaci.value) return
+  const t = e.target as HTMLElement | null
+  if (t?.closest?.('.ProseMirror > blockquote:last-of-type')) citaceSbalena.value = false
+}
+
 onMounted(() => {
   if (props.isPinned) return
 
@@ -86,6 +108,8 @@ onMounted(() => {
   <div
     ref="article-panel"
     class="mx-auto flex w-full flex-col"
+    :data-svitim-citace="maCitaci && citaceSbalena ? 'sbalena' : undefined"
+    @click.capture="rozbalPriKliku"
     :class="{
       'overflow-hidden border-t border-t-neutral-300 bg-blue-200 dark:border-t-gray-900 dark:bg-gray-700':
         isPinned,
@@ -152,7 +176,17 @@ onMounted(() => {
             <div id="ticketArticleReplyForm" class="h-full grow" />
             <!-- Svitim pro tebe (fork): odpoved se odesila tady; zlute tlacitko dole jen uzavira
                  ticket (Filip 19. 10. 2026). -->
-            <div v-if="!isTicketCustomer" class="mt-3 flex justify-end">
+            <div v-if="!isTicketCustomer" class="mt-3 flex items-center justify-end gap-3">
+              <CommonButton
+                v-if="maCitaci"
+                class="svitim-citace-prepinac me-auto"
+                variant="secondary"
+                size="medium"
+                :prefix-icon="citaceSbalena ? 'chevron-down' : 'chevron-up'"
+                @click="citaceSbalena = !citaceSbalena"
+              >
+                {{ citaceSbalena ? 'Zobrazit celou citaci' : 'Skrýt citaci' }}
+              </CommonButton>
               <CommonButton
                 size="large"
                 variant="submit"
@@ -168,3 +202,13 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style>
+/* Svitim: sbalena citace v odpovedi (viz citaceSbalena) */
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote:last-of-type {
+  max-height: 5.5em;
+  overflow: hidden;
+  cursor: pointer;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+</style>
