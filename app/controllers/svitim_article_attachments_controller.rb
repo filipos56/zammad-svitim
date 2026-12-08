@@ -15,6 +15,10 @@ class SvitimArticleAttachmentsController < ApplicationController
     soubory = article.attachments.reject { |a| a.preferences['Content-Disposition'].to_s.start_with?('inline') && a.preferences['Content-ID'].present? }
     raise ActiveRecord::RecordNotFound if soubory.empty?
 
+    # Svitim (8. 12. 2026): nazvy v ZIPu oznacit jako UTF-8, jinak je Windows pri rozbaleni
+    #   cte v CP437/852 a z „Svítím“ udela „Sv├¡t├¡m“.
+    Zip.unicode_names = true
+
     pouzita = Hash.new(0)
     data = Zip::OutputStream.write_buffer do |zip|
       soubory.each do |priloha|
