@@ -90,7 +90,7 @@ onBeforeUnmount(() => hlidac?.disconnect())
 //   rozbali, rozbalena = klik na spodni prouzek „Skrýt citaci“ sbali.
 const prepniPriKliku = (e: MouseEvent) => {
   if (!maCitaci.value) return
-  const citace = (e.target as HTMLElement | null)?.closest?.('.ProseMirror > blockquote:last-of-type')
+  const citace = (e.target as HTMLElement | null)?.closest?.('.ProseMirror > blockquote')
   if (!citace) return
   if (citaceSbalena.value) {
     citaceSbalena.value = false
@@ -194,16 +194,16 @@ const prepniPriKliku = (e: MouseEvent) => {
 
 <style>
 /* Svitim: citace v odpovedi -- sbalena na par radku, prepinac primo v textu (viz prepniPriKliku) */
-[data-svitim-citace] .ProseMirror > blockquote:last-of-type {
+[data-svitim-citace] .ProseMirror > blockquote {
   position: relative;
 }
-[data-svitim-citace='sbalena'] .ProseMirror > blockquote:last-of-type {
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote {
   max-height: 7.5em;
   overflow: hidden;
   padding-bottom: 2.2em;
   cursor: pointer;
 }
-[data-svitim-citace] .ProseMirror > blockquote:last-of-type::after {
+[data-svitim-citace] .ProseMirror > blockquote::after {
   display: inline-block;
   margin-top: 0.4em;
   padding: 0.15em 0.8em;
@@ -216,14 +216,14 @@ const prepniPriKliku = (e: MouseEvent) => {
   cursor: pointer;
   user-select: none;
 }
-[data-svitim-citace='sbalena'] .ProseMirror > blockquote:last-of-type::after {
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote::after {
   content: '▼ Zobrazit celou citaci';
   position: absolute;
   bottom: 0.3em;
   left: 0.8em;
   margin-top: 0;
 }
-[data-svitim-citace='rozbalena'] .ProseMirror > blockquote:last-of-type::after {
+[data-svitim-citace='rozbalena'] .ProseMirror > blockquote::after {
   content: '▲ Skrýt citaci';
 }
 </style>
