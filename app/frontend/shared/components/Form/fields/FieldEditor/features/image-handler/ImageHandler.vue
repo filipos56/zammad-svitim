@@ -171,8 +171,13 @@ const onLoadImage = (e: Event) => {
   const img = e.target as HTMLImageElement
   const { naturalWidth, naturalHeight } = img
 
-  dimensions.width = initialWidth !== '100%' ? initialWidth : naturalWidth
-  dimensions.height = initialHeight !== 'auto' ? initialHeight : naturalWidth
+  // Svitim (8. 12. 2026): puvodne se tu vyska nastavovala na naturalWidth (obrazek ctvercovy,
+  //   v Gmailu roztazeny) a velikost se zapisovala do obrazku i bez zmenseni. Nezmenseny
+  //   obrazek nechame na 100 % / auto; rozmery se nastavi az pri zacatku zmensovani.
+  if (initialWidth !== '100%' && initialHeight !== 'auto') {
+    dimensions.width = initialWidth
+    dimensions.height = initialHeight
+  }
   dimensions.maxHeight = naturalHeight
   dimensions.maxWidth = naturalWidth
   imageLoaded.value = true
@@ -197,6 +202,23 @@ const style = computed(() => {
   }
 })
 
+// Svitim (8. 12. 2026): pred prvnim zmensenim vzit skutecnou zobrazenou velikost (se spravnym
+//   pomerem stran) -- do te doby obrazek zadne pevne rozmery nema.
+const startResizing = (event: Event) => {
+  if (!dimensions.width || !dimensions.height) {
+    const img = (event.currentTarget as HTMLElement | null)?.querySelector('img')
+    const width = img?.clientWidth || dimensions.maxWidth
+    const height =
+      img?.clientHeight ||
+      (dimensions.maxWidth ? Math.round((width * dimensions.maxHeight) / dimensions.maxWidth) : 0)
+    if (width && height) {
+      dimensions.width = width
+      dimensions.height = height
+    }
+  }
+  isResizing.value = true
+}
+
 // this is needed so "draggable resize" could calculate the maximum size
 const wrapperStyle = computed(() => {
   if (!isResizing.value) return {}
@@ -219,9 +241,9 @@ const wrapperStyle = computed(() => {
       v-else-if="!isResizing && src"
       class="relative inline-block"
       :disabled="uploadFailed"
-      @click="isResizing = true"
-      @keydown.space.prevent="isResizing = true"
-      @keydown.enter.prevent="isResizing = true"
+      @click="startResizing"
+      @keydown.space.prevent="startResizing"
+      @keydown.enter.prevent="startResizing"
     >
       <ImageFailedUploadOverlay
         v-if="uploadFailed"

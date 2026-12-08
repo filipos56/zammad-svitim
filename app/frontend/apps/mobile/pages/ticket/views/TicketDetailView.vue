@@ -2,7 +2,7 @@
 
 <script setup lang="ts">
 import { cloneDeep, noop } from 'lodash-es'
-import { computed, provide, ref, reactive, toRef, nextTick } from 'vue'
+import { computed, provide, ref, reactive, toRef, nextTick, watch } from 'vue'
 import {
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
@@ -299,7 +299,26 @@ onBeforeRouteLeave(async () => {
 const router = useRouter()
 const route = useRoute()
 
+// Svitim (8. 12. 2026): jako na pocitaci -- kdyz agent ticket uzavre (Uzavřít ticket nebo
+//   odpoved se stavem uzavreno), vratit se na prehled ticketu.
+let svitimUlozenoV = 0
+watch(
+  () => ticket.value?.state?.stateType?.name,
+  (novy, stary) => {
+    if (novy !== 'closed' || !stary || stary === 'closed') return
+    if (Date.now() - svitimUlozenoV > 20000) return
+    svitimUlozenoV = 0
+    const zpet = window.history.state?.back
+    const zPrehledu =
+      typeof zpet === 'string' &&
+      (zpet.startsWith('/tickets/view') || !/^\/tickets\/\d/.test(zpet))
+    if (zPrehledu) router.back()
+    else router.push('/')
+  },
+)
+
 const submitForm = () => {
+  svitimUlozenoV = Date.now()
   if (!isTicketFormGroupValid.value && route.name !== 'Edit') {
     if (articleReplyDialog.isOpened.value) {
       closeArticleReplyDialog(true)

@@ -115,12 +115,52 @@ const discardDialog = async () => {
   closeDialog(props.name)
 }
 
+// Svitim (8. 12. 2026): po ťuknutí do textu a vyjetí klávesnice drzet kurzor na viditelnem
+//   miste (nahore), ne skakat na konec odpovedi/ticketu.
+const svitimUkazKurzor = () => {
+  const editor = document.activeElement as HTMLElement | null
+  if (!editor?.classList.contains('ProseMirror') || !editor.closest('[role=dialog]')) return
+  const sel = window.getSelection()
+  if (!sel?.rangeCount) return
+  let kurzor = sel.getRangeAt(0).getBoundingClientRect()
+  if (!kurzor.height) {
+    const uzel = sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement
+    if (!uzel) return
+    kurzor = uzel.getBoundingClientRect()
+  }
+  let kontejner: HTMLElement | null = editor.parentElement
+  while (kontejner) {
+    const oy = getComputedStyle(kontejner).overflowY
+    if ((oy === 'auto' || oy === 'scroll') && kontejner.scrollHeight > kontejner.clientHeight)
+      break
+    kontejner = kontejner.parentElement
+  }
+  if (!kontejner) return
+  const box = kontejner.getBoundingClientRect()
+  const vv = window.visualViewport
+  const spodek = Math.min(box.bottom, vv ? vv.offsetTop + vv.height : window.innerHeight) - 24
+  const vrsek = Math.max(box.top, vv ? vv.offsetTop : 0) + 8
+  if (kurzor.bottom > spodek || kurzor.top < vrsek)
+    kontejner.scrollTop += kurzor.top - (vrsek + 72)
+}
+let svitimCasovac: ReturnType<typeof setTimeout> | undefined
+const svitimPoFokusu = (event: FocusEvent) => {
+  if (!(event.target as HTMLElement | null)?.classList?.contains('ProseMirror')) return
+  clearTimeout(svitimCasovac)
+  svitimCasovac = setTimeout(svitimUkazKurzor, 350)
+}
+
 onMounted(() => {
   emit('show-article-form')
+  document.addEventListener('focusin', svitimPoFokusu)
+  window.visualViewport?.addEventListener('resize', svitimUkazKurzor)
 })
 
 onUnmounted(() => {
   emit('hide-article-form')
+  document.removeEventListener('focusin', svitimPoFokusu)
+  window.visualViewport?.removeEventListener('resize', svitimUkazKurzor)
+  clearTimeout(svitimCasovac)
 })
 
 const close = () => {
