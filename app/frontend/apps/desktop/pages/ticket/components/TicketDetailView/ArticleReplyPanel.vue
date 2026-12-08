@@ -86,30 +86,29 @@ onMounted(() => {
   zkontrolujCitaci()
 })
 onBeforeUnmount(() => hlidac?.disconnect())
-const rozbalPriKliku = (e: MouseEvent) => {
-  if (!citaceSbalena.value || !maCitaci.value) return
-  const t = e.target as HTMLElement | null
-  if (t?.closest?.('.ProseMirror > blockquote:last-of-type')) citaceSbalena.value = false
+// Tlacitko je primo v textu (pseudo-prvek ::after na konci citace): sbalena = klik kamkoli do citace
+//   rozbali, rozbalena = klik na spodni prouzek „Skrýt citaci“ sbali.
+const prepniPriKliku = (e: MouseEvent) => {
+  if (!maCitaci.value) return
+  const citace = (e.target as HTMLElement | null)?.closest?.('.ProseMirror > blockquote:last-of-type')
+  if (!citace) return
+  if (citaceSbalena.value) {
+    citaceSbalena.value = false
+    return
+  }
+  if (e.clientY > citace.getBoundingClientRect().bottom - 30) {
+    e.preventDefault()
+    citaceSbalena.value = true
+  }
 }
-
-onMounted(() => {
-  if (props.isPinned) return
-
-  nextTick(() => {
-    // NB: Give editor a chance to initialize its height.
-    setTimeout(() => {
-      articlePanel.value?.scrollIntoView?.(true)
-    }, 300)
-  })
-})
 </script>
 
 <template>
   <div
     ref="article-panel"
     class="mx-auto flex w-full flex-col"
-    :data-svitim-citace="maCitaci && citaceSbalena ? 'sbalena' : undefined"
-    @click.capture="rozbalPriKliku"
+    :data-svitim-citace="maCitaci ? (citaceSbalena ? 'sbalena' : 'rozbalena') : undefined"
+    @click.capture="prepniPriKliku"
     :class="{
       'overflow-hidden border-t border-t-neutral-300 bg-blue-200 dark:border-t-gray-900 dark:bg-gray-700':
         isPinned,
@@ -176,17 +175,7 @@ onMounted(() => {
             <div id="ticketArticleReplyForm" class="h-full grow" />
             <!-- Svitim pro tebe (fork): odpoved se odesila tady; zlute tlacitko dole jen uzavira
                  ticket (Filip 19. 10. 2026). -->
-            <div v-if="!isTicketCustomer" class="mt-3 flex items-center justify-end gap-3">
-              <CommonButton
-                v-if="maCitaci"
-                class="svitim-citace-prepinac me-auto"
-                variant="secondary"
-                size="medium"
-                :prefix-icon="citaceSbalena ? 'chevron-down' : 'chevron-up'"
-                @click="citaceSbalena = !citaceSbalena"
-              >
-                {{ citaceSbalena ? 'Zobrazit celou citaci' : 'Skrýt citaci' }}
-              </CommonButton>
+            <div v-if="!isTicketCustomer" class="mt-3 flex justify-end">
               <CommonButton
                 size="large"
                 variant="submit"
@@ -204,11 +193,37 @@ onMounted(() => {
 </template>
 
 <style>
-/* Svitim: sbalena citace v odpovedi (viz citaceSbalena) */
+/* Svitim: citace v odpovedi -- sbalena na par radku, prepinac primo v textu (viz prepniPriKliku) */
+[data-svitim-citace] .ProseMirror > blockquote:last-of-type {
+  position: relative;
+}
 [data-svitim-citace='sbalena'] .ProseMirror > blockquote:last-of-type {
-  max-height: 5.5em;
+  max-height: 7.5em;
   overflow: hidden;
+  padding-bottom: 2.2em;
   cursor: pointer;
-  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+[data-svitim-citace] .ProseMirror > blockquote:last-of-type::after {
+  display: inline-block;
+  margin-top: 0.4em;
+  padding: 0.15em 0.8em;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: 600;
+  font-style: normal;
+  cursor: pointer;
+  user-select: none;
+}
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote:last-of-type::after {
+  content: '▼ Zobrazit celou citaci';
+  position: absolute;
+  bottom: 0.3em;
+  left: 0.8em;
+  margin-top: 0;
+}
+[data-svitim-citace='rozbalena'] .ProseMirror > blockquote:last-of-type::after {
+  content: '▲ Skrýt citaci';
 }
 </style>
