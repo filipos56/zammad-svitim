@@ -32,6 +32,7 @@ const STITKY = [
 const MIMO_AUTOSAVE = new Set(['article', 'shared_draft_id', 'isDefaultFollowUpStateSet'])
 
 interface Options {
+  poUzavreni?: () => void
   ticket: ComputedRef<TicketById | undefined>
   form: ShallowRef<FormRef | undefined>
   formApi: Pick<
@@ -107,12 +108,18 @@ export const useSvitimTicketDetail = (options: Options) => {
     delete data.shared_draft_id
 
     ukladam = true
+    const bylUzavreny = ticket.value?.state?.stateType?.name === 'closed'
     try {
       const result = await options.editTicket(data as FormSubmitData<TicketUpdateFormData>, {
         skipValidators: Object.values(EnumUserErrorException),
       })
       if (result?.ticketUpdate?.ticket && ticket.value) {
         notify({ id: 'svitim-autosave', type: NotificationTypes.Success, message: __('Saved.') })
+        // Svitim (8. 12. 2026): ticket se timto ulozenim uzavrel -> zpet na prehled jako na PC.
+        if (!bylUzavreny && result.ticketUpdate.ticket.state?.stateType?.name === 'closed') {
+          options.poUzavreni?.()
+          return
+        }
         posledniReset = Date.now()
         zapamatujZaklad()
         await nextTick()
