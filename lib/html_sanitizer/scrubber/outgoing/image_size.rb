@@ -27,9 +27,14 @@ class HtmlSanitizer
             attr, value = elem.split(':', 2).map(&:strip)
 
             next if attr != key
-            next if value.blank? || !value.ends_with?('px')
+            # Svitim (8. 12. 2026): jen skutecne cislo v px -- editor posila i „height:autopx“,
+            #   z cehoz vznikl atribut height="0" a Gmail obrazek v mailu nezobrazil.
+            next if value.blank? || !value.match?(%r{\A\d+(\.\d+)?px\z})
 
-            node[key] = value.include?('.') ? value.to_f : value.to_i
+            number = value.include?('.') ? value.to_f : value.to_i
+            next if number <= 0
+
+            node[key] = number
           end
         end
       end
