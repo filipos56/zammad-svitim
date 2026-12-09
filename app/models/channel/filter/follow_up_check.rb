@@ -9,9 +9,29 @@ module Channel::Filter::FollowUpCheck
   #   osobni, hleda se stejne vlakno (References / In-Reply-To) jen ve skupine kanalu; nenajde-li
   #   se, vznikne novy ticket.
   def self.run(channel, mail, transaction_params)
+    return true if svitim_uz_ve_skupine(channel, mail)
+
     vysledek = run_zammad(channel, mail, transaction_params)
     svitim_jen_ve_skupine(channel, mail)
     vysledek
+  end
+
+  # Svitim (Filip 9. 12. 2026): stejny mail (Message-ID) dorazeny do vice schranek teze skupiny
+  #   (ruml@, martinek@, petra@, sarka@, info@ -> Podpora) = jen jeden ticket. Kdyz uz clanek se
+  #   stejnym Message-ID ve skupine je (i nase odeslana odpoved), dalsi kopie se zahodi.
+  #   V jine skupine (osobni) se kopie zalozi -- kazdy ma svou.
+  def self.svitim_uz_ve_skupine(channel, mail)
+    return false if mail[:message_id].blank?
+
+    skupina_id = (mail[:'x-zammad-ticket-group_id'].presence || channel.try(:[], :group_id)).to_i
+    return false if skupina_id.zero?
+
+    md5 = Digest::MD5.hexdigest(mail[:message_id].to_s)
+    return false if !Ticket::Article.joins(:ticket).exists?(message_id_md5: md5, tickets: { group_id: skupina_id })
+
+    Rails.logger.info { "Svitim: mail #{mail[:message_id]} uz ve skupine #{skupina_id} je -- kopie z dalsi schranky se nezaklada." }
+    mail[:'x-zammad-ignore'] = true
+    true
   end
 
   def self.svitim_osobni?(group)
