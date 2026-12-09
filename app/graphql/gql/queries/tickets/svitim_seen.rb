@@ -14,11 +14,9 @@ module Gql::Queries
     requires_permission 'ticket.agent'
 
     def resolve(ticket_internal_ids:)
-      # 30. 11. 2026: z trvale evidence svitim_ticket_seens (recent_views se po 3 mesicich mazou).
-      ::SvitimTicketSeen
-        .where(user_id: context.current_user.id, ticket_id: ticket_internal_ids.first(500))
-        .pluck(:ticket_id, :seen_at)
-        .to_h { |id, at| [id.to_s, at.iso8601] }
+      # 30. 11. 2026: z trvale evidence svitim_ticket_seens; 9. 12. 2026: spolecna prectenost
+      #   v Podpore + posledni dosla zprava (viz SvitimTicketSeen.stav).
+      ::SvitimTicketSeen.stav(context.current_user.id, ticket_internal_ids.first(500)).transform_keys(&:to_s)
     end
   end
 end

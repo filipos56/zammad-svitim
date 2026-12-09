@@ -84,6 +84,8 @@ export const useSvitimTicketsSeen = (
     // Svitim (1. 12. 2026): nikdy neotevreny ticket je neprecteny vzdy -- i bez zpravy od
     // zakaznika (formular z webu chodi z info@, Zammad ho bere jako zpravu agenta).
     if (!lastSeen) return true
+    // Svitim (9. 12. 2026): „!“ = server nasel doslou zpravu novejsi nez „videno“.
+    if (lastSeen.startsWith('!')) return true
     if (!item.lastContactCustomerAt) return false
     return new Date(item.lastContactCustomerAt) > new Date(lastSeen)
   }
