@@ -6,6 +6,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import type { FormRef } from '#shared/components/Form/types.ts'
 import { useConfirmation } from '#shared/composables/useConfirmation.ts'
+import { useSvitimCitace } from '#shared/svitim/useSvitimCitace.ts'
 import type { TicketById } from '#shared/entities/ticket/types.ts'
 
 import CommonButton from '#mobile/components/CommonButton/CommonButton.vue'
@@ -163,6 +164,10 @@ onUnmounted(() => {
   clearTimeout(svitimCasovac)
 })
 
+// Svitim (9. 12. 2026): sbalena citace jako na PC
+const svitimKoren = ref<HTMLElement>()
+const { stavCitace, prepniPriKliku } = useSvitimCitace(svitimKoren)
+
 const close = () => {
   emit('done')
   closeDialog(props.name)
@@ -191,7 +196,12 @@ const close = () => {
         {{ $t('Done') }}
       </CommonButton>
     </template>
-    <div class="w-full p-4">
+    <div
+      ref="svitimKoren"
+      class="w-full p-4"
+      :data-svitim-citace="stavCitace"
+      @click.capture="prepniPriKliku"
+    >
       <div data-ticket-article-reply-form />
       <FormKit
         v-if="newTicketArticlePresent"

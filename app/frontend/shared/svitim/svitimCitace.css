@@ -1,0 +1,34 @@
+/* Svitim: citace v odpovedi -- sbalena na par radku, prepinac primo v textu (viz useSvitimCitace) */
+[data-svitim-citace] .ProseMirror > blockquote {
+  position: relative;
+}
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote {
+  max-height: 9em;
+  overflow: hidden;
+  padding-bottom: 3em;
+  cursor: pointer;
+}
+[data-svitim-citace] .ProseMirror > blockquote::after {
+  display: inline-block;
+  margin-top: 0.6em;
+  padding: 0.45em 1.1em;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: #fff;
+  font-size: 1em; /* o 2 px vetsi nez puvodnich 0.85em */
+  line-height: 1.25;
+  font-weight: 600;
+  font-style: normal;
+  cursor: pointer;
+  user-select: none;
+}
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote::after {
+  content: '▼ Zobrazit celou citaci';
+  position: absolute;
+  bottom: 0.3em;
+  left: 0.8em;
+  margin-top: 0;
+}
+[data-svitim-citace='rozbalena'] .ProseMirror > blockquote::after {
+  content: '▲ Skrýt citaci';
+}

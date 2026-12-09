@@ -2,13 +2,14 @@
 
 <script setup lang="ts">
 import { useActiveElement, useLocalStorage, useWindowSize } from '@vueuse/core'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 
 import { useSessionStore } from '#shared/stores/session.ts'
 
 import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
 import ResizeLine from '#desktop/components/ResizeLine/ResizeLine.vue'
 import { useResizeLine } from '#desktop/components/ResizeLine/useResizeLine.ts'
+import { useSvitimCitace } from '#shared/svitim/useSvitimCitace.ts'
 
 interface Props {
   isPinned?: boolean
@@ -70,44 +71,15 @@ const resetHeight = () => {
 
 const articlePanel = useTemplateRef<HTMLElement>('article-panel')
 
-// Svitim (Filip 8. 12. 2026): cela citace predchozi zpravy v odpovedi je sbalena na par radku,
-//   aby se k tlacitku Odeslat nemuselo dlouho scrollovat. Text citace se odesila cely, skryva se jen
-//   v editoru. Tlacitko „Zobrazit celou citaci“ / „Skrýt citaci“ ji rozbali / sbali.
-const citaceSbalena = ref(true)
-const maCitaci = ref(false)
-let hlidac: MutationObserver | null = null
-const zkontrolujCitaci = () => {
-  maCitaci.value = !!articlePanel.value?.querySelector('.ProseMirror > blockquote')
-}
-onMounted(() => {
-  if (!articlePanel.value) return
-  hlidac = new MutationObserver(zkontrolujCitaci)
-  hlidac.observe(articlePanel.value, { childList: true, subtree: true })
-  zkontrolujCitaci()
-})
-onBeforeUnmount(() => hlidac?.disconnect())
-// Tlacitko je primo v textu (pseudo-prvek ::after na konci citace): sbalena = klik kamkoli do citace
-//   rozbali, rozbalena = klik na spodni prouzek „Skrýt citaci“ sbali.
-const prepniPriKliku = (e: MouseEvent) => {
-  if (!maCitaci.value) return
-  const citace = (e.target as HTMLElement | null)?.closest?.('.ProseMirror > blockquote')
-  if (!citace) return
-  if (citaceSbalena.value) {
-    citaceSbalena.value = false
-    return
-  }
-  if (e.clientY > citace.getBoundingClientRect().bottom - 30) {
-    e.preventDefault()
-    citaceSbalena.value = true
-  }
-}
+// Svitim: sbalena citace v odpovedi (spolecne PC + mobil)
+const { stavCitace, prepniPriKliku } = useSvitimCitace(articlePanel)
 </script>
 
 <template>
   <div
     ref="article-panel"
     class="mx-auto flex w-full flex-col"
-    :data-svitim-citace="maCitaci ? (citaceSbalena ? 'sbalena' : 'rozbalena') : undefined"
+    :data-svitim-citace="stavCitace"
     @click.capture="prepniPriKliku"
     :class="{
       'overflow-hidden border-t border-t-neutral-300 bg-blue-200 dark:border-t-gray-900 dark:bg-gray-700':
@@ -192,38 +164,3 @@ const prepniPriKliku = (e: MouseEvent) => {
   </div>
 </template>
 
-<style>
-/* Svitim: citace v odpovedi -- sbalena na par radku, prepinac primo v textu (viz prepniPriKliku) */
-[data-svitim-citace] .ProseMirror > blockquote {
-  position: relative;
-}
-[data-svitim-citace='sbalena'] .ProseMirror > blockquote {
-  max-height: 7.5em;
-  overflow: hidden;
-  padding-bottom: 2.2em;
-  cursor: pointer;
-}
-[data-svitim-citace] .ProseMirror > blockquote::after {
-  display: inline-block;
-  margin-top: 0.4em;
-  padding: 0.15em 0.8em;
-  border-radius: 999px;
-  background: #2563eb;
-  color: #fff;
-  font-size: 0.85em;
-  font-weight: 600;
-  font-style: normal;
-  cursor: pointer;
-  user-select: none;
-}
-[data-svitim-citace='sbalena'] .ProseMirror > blockquote::after {
-  content: '▼ Zobrazit celou citaci';
-  position: absolute;
-  bottom: 0.3em;
-  left: 0.8em;
-  margin-top: 0;
-}
-[data-svitim-citace='rozbalena'] .ProseMirror > blockquote::after {
-  content: '▲ Skrýt citaci';
-}
-</style>
