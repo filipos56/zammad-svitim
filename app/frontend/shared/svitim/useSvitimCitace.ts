@@ -14,8 +14,23 @@ export const useSvitimCitace = (koren: Ref<HTMLElement | null | undefined>) => {
   const maCitaci = ref(false)
   let hlidac: MutationObserver | null = null
 
+  // Barva pozadi editoru (svetly/tmavy rezim, PC/mobil) -- pod tlacitkem je jeji prechod, aby
+  //   useknuty text citace neprosvital kolem tlacitka.
+  const nastavPozadi = (citace: Element) => {
+    let el: Element | null = citace
+    while (el) {
+      const bg = getComputedStyle(el).backgroundColor
+      if (bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg)) {
+        koren.value?.style.setProperty('--svitim-citace-bg', bg)
+        return
+      }
+      el = el.parentElement
+    }
+  }
   const zkontrolujCitaci = () => {
-    maCitaci.value = !!koren.value?.querySelector('.ProseMirror > blockquote')
+    const citace = koren.value?.querySelector('.ProseMirror > blockquote')
+    maCitaci.value = !!citace
+    if (citace) nastavPozadi(citace)
   }
 
   onMounted(() => {

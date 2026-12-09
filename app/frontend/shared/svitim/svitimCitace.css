@@ -8,7 +8,19 @@
   padding-bottom: 3em;
   cursor: pointer;
 }
+[data-svitim-citace='sbalena'] .ProseMirror > blockquote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4.2em;
+  background: linear-gradient(to bottom, transparent, var(--svitim-citace-bg, transparent) 45%);
+  pointer-events: none;
+  z-index: 1;
+}
 [data-svitim-citace] .ProseMirror > blockquote::after {
+  z-index: 2;
   display: inline-block;
   margin-top: 0.6em;
   padding: 0.45em 1.1em;
