@@ -10,7 +10,12 @@ module Channel::Filter::ImportArchive
     return if !message_id
 
     # check if we already have imported this message
-    if Ticket::Article.exists?(message_id_md5: Digest::MD5.hexdigest(message_id))
+    # Svitim (Filip 9. 12. 2026): jen v cilove skupine importu -- spolecne maily Filip <-> Tom
+    #   ma kazdy ve sve osobni skupine (jinak by se Tomovi nenaimportovaly).
+    skupina_id = (mail[:'x-zammad-ticket-group_id'].presence || channel.try(:[], :group_id)).to_i
+    existuje = Ticket::Article.where(message_id_md5: Digest::MD5.hexdigest(message_id))
+    existuje = existuje.joins(:ticket).where(tickets: { group_id: skupina_id }) if skupina_id.positive?
+    if existuje.exists?
       mail[:'x-zammad-ignore'] = true
       return true
     end
@@ -32,6 +37,8 @@ module Channel::Filter::ImportArchive
     # this check is based on settings and we want to make sure
     # that we always check the ticket id based on the mail headers.
     Channel::Filter::FollowUpCheck.follow_up_by_md5(mail)
+    # Svitim (9. 12. 2026): navazani jen ve vlastni skupine (viz FollowUpCheck)
+    Channel::Filter::FollowUpCheck.svitim_jen_ve_skupine(channel, mail)
 
     true
   end
