@@ -2,7 +2,7 @@
 
 <script setup lang="ts">
 import { useActiveElement, useLocalStorage, useWindowSize } from '@vueuse/core'
-import { computed, nextTick, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import { useSessionStore } from '#shared/stores/session.ts'
 
