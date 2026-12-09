@@ -161,6 +161,12 @@ returns
 
 =end
 
+  # Svitim pro tebe (fork, 9. 12. 2026): e-mail operatora do podpisu Podpory (#{user.svitim_email}),
+  #   napr. martinek@svitimprotebe.cz -- login a e-mail uctu jsou torfgroup.cz. Bez nastaveni e-mail uctu.
+  def svitim_email
+    (preferences.is_a?(Hash) && preferences['svitim_email'].presence) || email
+  end
+
   def fullname(email_fallback: true, recipient_line: false)
     # Email sending: always first name last name (regardless of setting)
     format = recipient_line ? 'first_last' : Setting.get('user_name_format')

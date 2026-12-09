@@ -2,7 +2,46 @@
 
 module Channel::Filter::FollowUpCheck
 
-  def self.run(_channel, mail, _transaction_params)
+  # Svitim pro tebe (fork, Filip 9. 12. 2026): navazani (follow-up) jen v ramci skupiny, kam mail
+  #   prisel, pokud jde o osobni skupinu (Filip – osobní, Tom – osobní). Jinak by se Tomova kopie
+  #   mailu od Filipa ([Ticket#…] v predmetu) prilepila k Filipovu osobnimu ticketu a Tom by ji
+  #   nevidel (a naopak). Kdyz navazany ticket patri do jine skupiny a aspon jedna z nich je
+  #   osobni, hleda se stejne vlakno (References / In-Reply-To) jen ve skupine kanalu; nenajde-li
+  #   se, vznikne novy ticket.
+  def self.run(channel, mail, transaction_params)
+    vysledek = run_zammad(channel, mail, transaction_params)
+    svitim_jen_ve_skupine(channel, mail)
+    vysledek
+  end
+
+  def self.svitim_osobni?(group)
+    group.present? && group.name.to_s.match?(%r{osobní}i)
+  end
+
+  def self.svitim_jen_ve_skupine(channel, mail)
+    return if mail[:'x-zammad-ticket-id'].blank?
+
+    skupina_id = (mail[:'x-zammad-ticket-group_id'].presence || channel.try(:[], :group_id)).to_i
+    return if skupina_id.zero?
+
+    ticket = Ticket.find_by(id: mail[:'x-zammad-ticket-id'])
+    return if !ticket || ticket.group_id == skupina_id
+    return if !svitim_osobni?(ticket.group) && !svitim_osobni?(Group.lookup(id: skupina_id))
+
+    vlastni = mail_references(mail).split(%r{\s+}).filter_map do |message_id|
+      Ticket::Article.joins(:ticket)
+        .where(message_id_md5: Digest::MD5.hexdigest(message_id), tickets: { group_id: skupina_id })
+        .reorder('ticket_articles.created_at DESC, ticket_articles.id DESC').first&.ticket_id
+    end.first
+    Rails.logger.info { "Svitim: follow-up do ticketu ##{ticket.number} v cizi skupine zrusen, #{vlastni ? "navazano na #{vlastni}" : 'novy ticket'}." }
+    if vlastni
+      mail[:'x-zammad-ticket-id'] = vlastni
+    else
+      mail.delete(:'x-zammad-ticket-id')
+    end
+  end
+
+  def self.run_zammad(_channel, mail, _transaction_params)
 
     return if mail[:'x-zammad-ticket-id']
 
