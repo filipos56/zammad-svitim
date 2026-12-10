@@ -89,6 +89,9 @@ export default (context: Ref<FormFieldContext<FieldEditorProps>>) => {
     const seznam = (v: unknown) => (Array.isArray(v) ? (v as string[]) : v ? [String(v)] : [])
     const uz = [...seznam(komu.value), ...seznam(najdi('cc')?.value)].map((a) => a.toLowerCase())
     if (uz.some((a) => a.includes(email.toLowerCase()))) return
+    // znama volba -> u adresy se neukaze „(neznámý)“
+    const volby = (komu.props.options as { value: string; label?: string }[] | undefined) || []
+    if (!volby.some((v) => v.value === email)) komu.props.options = [...volby, { value: email, label: email }]
     komu.input([...seznam(komu.value), email])
   }
 
