@@ -2,7 +2,7 @@
 
 module Channel::Filter::BounceFollowUpCheck
 
-  def self.run(_channel, mail, _transaction_params)
+  def self.run(channel, mail, _transaction_params)
 
     return if !mail[:mail_instance]
     return if !mail[:mail_instance].bounced?
@@ -24,6 +24,10 @@ module Channel::Filter::BounceFollowUpCheck
       Rails.logger.debug { "Follow-up for '##{article.ticket.number}' in bounce email." }
       mail[ :'x-zammad-ticket-id' ] = article.ticket_id
       mail[ :'x-zammad-is-auto-response' ] = true
+      # Svitim (Filip 10. 12. 2026): hlaska o nedoruceni jen do ticketu ve vlastni skupine (osobni
+      #   skupiny Filip / Tom), jinak novy ticket -- viz FollowUpCheck.
+      mail[ :'references' ] = [mail[:references], result[:message_id]].compact.join(' ')
+      Channel::Filter::FollowUpCheck.svitim_jen_ve_skupine(channel, mail)
 
       return true
     end
