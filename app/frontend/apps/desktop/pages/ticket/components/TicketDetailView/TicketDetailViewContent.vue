@@ -776,6 +776,8 @@ const svitimUzavritTicket = async () => {
 provide('svitimUzavrit', { uzavrit: svitimUzavritTicket, lze: svitimStitkyVyplnene })
 
 let svitimUkladam = false
+// Svitim (Filip 10. 12. 2026): od zmeny pole do ulozeni vrstva se spinnerem pres pravy panel.
+const svitimUklada = ref(false)
 let svitimPosledniReset = 0
 // Otisk poli ticketu (bez rozepsane odpovedi) zapamatovany chvili po nacteni / po ulozeni --
 // autosave se spusti jen kdyz se od nej neco zmenilo, tedy po zmene od operatora.
@@ -794,13 +796,19 @@ const svitimZapamatujZaklad = () => {
 }
 const svitimUlozPanel = useDebounceFn(async () => {
   const node = form.value?.formNode
-  if (!node || !ticket.value || isDisabled.value || svitimUkladam) return
+  if (svitimUkladam) return
+  if (!node || !ticket.value || isDisabled.value) {
+    svitimUklada.value = false
+    return
+  }
 
   // Ulozit jen kdyz operator zmenil nejake pole ticketu oproti tomu, co je ulozene na serveru
   // (porovnani s hodnotami ticketu, ne „dirty“ stav formulare -- ten se po odeslani odpovedi
   // a zmene stavu new->open serverem prepina a autosave se pak spoustel sam; test 19. 10.).
-  if (Date.now() - svitimPosledniReset < 2500 || !svitimZaklad) return
-  if (svitimOtisk() === svitimZaklad) return
+  if (Date.now() - svitimPosledniReset < 2500 || !svitimZaklad || svitimOtisk() === svitimZaklad) {
+    svitimUklada.value = false
+    return
+  }
 
   const data = cloneDeep(values.value) as FormSubmitData<TicketUpdateFormData>
   const rozepsanaOdpoved = (data as Record<string, unknown>).article
@@ -831,10 +839,23 @@ const svitimUlozPanel = useDebounceFn(async () => {
     if (error instanceof UserError && form.value?.formNode) setErrors(form.value.formNode, error)
   } finally {
     svitimUkladam = false
+    svitimUklada.value = false
   }
 }, 900)
 
-watch(values, () => svitimUlozPanel(), { deep: true })
+watch(
+  values,
+  () => {
+    svitimUklada.value =
+      svitimUkladam ||
+      (!!svitimZaklad &&
+        !isDisabled.value &&
+        Date.now() - svitimPosledniReset >= 2500 &&
+        svitimOtisk() !== svitimZaklad)
+    svitimUlozPanel()
+  },
+  { deep: true },
+)
 // ------------------------------------------------------------------------------------------
 
 const handleShowArticleForm = (
@@ -965,6 +986,15 @@ const handleShowArticleForm = (
     <!-- Render underlying components only when the ticket is available to avoid providing undefined ticket context -->
     <template v-if="!!ticket" #sideBar>
       <TicketSidebar :context="sidebarContext" />
+      <div
+        v-if="svitimUklada"
+        class="absolute inset-0 z-30 flex items-center justify-center bg-neutral-50/70 dark:bg-gray-500/70"
+        role="status"
+        :aria-label="$t('Saving…')"
+        data-svitim-uklada
+      >
+        <CommonLoader loading size="large" />
+      </div>
     </template>
 
     <template #bottomBar>

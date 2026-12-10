@@ -19,7 +19,10 @@ import CommonShowMoreButton from '#mobile/components/CommonShowMoreButton/Common
 import CommonUsersList from '#mobile/components/CommonUsersList/CommonUsersList.vue'
 
 import TicketEscalationTimeMenuItem from '../../components/TicketDetailView/TicketEscalationTimeMenuItem.vue'
+import CommonLoader from '#mobile/components/CommonLoader/CommonLoader.vue'
+
 import TicketObjectAttributes from '../../components/TicketDetailView/TicketObjectAttributes.vue'
+import { svitimUkladaMobil } from '../../svitim/ticketDetail.ts'
 import TicketTags from '../../components/TicketDetailView/TicketTags.vue'
 import { useTicketInformation } from '../../composable/useTicketInformation.ts'
 
@@ -122,6 +125,16 @@ const hasEscalation = computed(() => {
   <CommonLoader :loading="!ticket" />
 
   <div data-ticket-edit-form />
+  <!-- Svitim (10. 12. 2026): pole se ukladaji sama -- behem ukladani vrstva se spinnerem -->
+  <div
+    v-if="svitimUkladaMobil"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+    role="status"
+    :aria-label="$t('Saving…')"
+    data-svitim-uklada
+  >
+    <CommonLoader loading />
+  </div>
 
   <FormKit
     v-if="ticketFormGroupNode?.context?.state.dirty"

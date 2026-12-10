@@ -872,43 +872,44 @@
 }
 
 
-/* Svitim pro tebe (fork, Filip 10. 12. 2026): levy panel ve svetlem vzhledu svetly (Zammad ho mel
-   vzdy tmavy, i pri svetlem vzhledu v profilu). Jen [data-theme='light'], tmavy beze zmeny. */
-html[data-theme='light'] aside.svitim-levy-panel {
+/* Svitim pro tebe (fork, Filip 10. 12. 2026): levy panel (#primary-sidebar) ve svetlem vzhledu svetly
+   (Zammad ho mel vzdy tmavy, i pri svetlem vzhledu v profilu). Jen [data-theme='light'], tmavy beze
+   zmeny. Pravy panel ticketu je jiny (#content-sidebar) a tyka se ho jen jeho vlastni styl. */
+html[data-theme='light'] #primary-sidebar {
   background-color: #f4f4f5 !important;
   border-color: #e4e4e7 !important;
 }
-html[data-theme='light'] aside.svitim-levy-panel .text-gray-100,
-html[data-theme='light'] aside.svitim-levy-panel .text-gray-300 {
+html[data-theme='light'] #primary-sidebar .text-gray-100,
+html[data-theme='light'] #primary-sidebar .text-gray-300 {
   color: #3f3f46 !important;
 }
-html[data-theme='light'] aside.svitim-levy-panel a:hover .text-gray-100,
-html[data-theme='light'] aside.svitim-levy-panel a:hover .text-gray-300,
-html[data-theme='light'] aside.svitim-levy-panel .group\/item:hover .text-gray-100,
-html[data-theme='light'] aside.svitim-levy-panel .group\/tab:hover .text-gray-300 {
+html[data-theme='light'] #primary-sidebar a:hover .text-gray-100,
+html[data-theme='light'] #primary-sidebar a:hover .text-gray-300,
+html[data-theme='light'] #primary-sidebar .group\/item:hover .text-gray-100,
+html[data-theme='light'] #primary-sidebar .group\/tab:hover .text-gray-300 {
   color: #000 !important;
 }
 /* odkazy navigace (Přehledy, Znalostní báze) maji barvu na <a>, text uvnitr ji dedi (text-current!) */
-html[data-theme='light'] aside.svitim-levy-panel a.text-neutral-400:not(.router-link-active):not(:hover) {
+html[data-theme='light'] #primary-sidebar a.text-neutral-400:not(.router-link-active):not(:hover) {
   color: #3f3f46 !important;
 }
 /* aktivni polozka (modra) zustava s bilym textem */
-html[data-theme='light'] aside.svitim-levy-panel .router-link-active .text-gray-100,
-html[data-theme='light'] aside.svitim-levy-panel .router-link-active .text-current\! {
+html[data-theme='light'] #primary-sidebar .router-link-active .text-gray-100,
+html[data-theme='light'] #primary-sidebar .router-link-active .text-current\! {
   color: #fff !important;
 }
 /* vyhledavani */
-html[data-theme='light'] aside.svitim-levy-panel .bg-blue-200 {
+html[data-theme='light'] #primary-sidebar .bg-blue-200 {
   background-color: #fff !important;
   box-shadow: inset 0 0 0 1px #d4d4d8;
 }
-html[data-theme='light'] aside.svitim-levy-panel input {
+html[data-theme='light'] #primary-sidebar input {
   color: #18181b !important;
 }
 /* spodni lista s ikonami */
-html[data-theme='light'] aside.svitim-levy-panel .bg-gray-700 {
+html[data-theme='light'] #primary-sidebar .bg-gray-700 {
   background-color: #e4e4e7 !important;
 }
-html[data-theme='light'] aside.svitim-levy-panel .bg-gray-700 button {
+html[data-theme='light'] #primary-sidebar .bg-gray-700 button {
   color: #27272a !important;
 }

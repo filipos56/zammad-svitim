@@ -9,7 +9,7 @@
 
 import { useDebounceFn } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
-import { computed, nextTick, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue'
+import { computed, nextTick, ref, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue'
 
 import { NotificationTypes, useNotifications } from '#shared/components/CommonNotifications/index.ts'
 import type { FormRef, FormSubmitData, FormValues } from '#shared/components/Form/types.ts'
@@ -55,6 +55,9 @@ interface Options {
   submitForm: () => void
 }
 
+// Svitim (Filip 10. 12. 2026): od zmeny pole do ulozeni vrstva se spinnerem (TicketInformationDetails).
+export const svitimUkladaMobil = ref(false)
+
 export const useSvitimTicketDetail = (options: Options) => {
   const { ticket, formApi } = options
   const { values } = formApi
@@ -97,13 +100,18 @@ export const useSvitimTicketDetail = (options: Options) => {
 
   const ulozPanel = useDebounceFn(async () => {
     if (!options.form.value?.formNode || !ticket.value || formApi.isDisabled.value || ukladam) return
-    if (Date.now() - posledniReset < 2500 || !zaklad) return
-    if (otisk() === zaklad) return
+    if (Date.now() - posledniReset < 2500 || !zaklad || otisk() === zaklad) {
+      svitimUkladaMobil.value = false
+      return
+    }
 
     const data = cloneDeep(values.value) as Record<string, unknown>
     // Kdyz je rozepsana odpoved, pole se ulozi az s jejim odeslanim (v mobilu je odpoved v okne;
     // Zammad pri otevreni odpovedi sam meni stav new -> open a to se nema ukladat bokem).
-    if (data.article || options.newTicketArticlePresent.value) return
+    if (data.article || options.newTicketArticlePresent.value) {
+      svitimUkladaMobil.value = false
+      return
+    }
     const rozepsanaOdpoved = data.article
     delete data.article
     // Sdileny navrh (AI) se pri ulozeni poli nesmi „spotrebovat“.
@@ -138,6 +146,7 @@ export const useSvitimTicketDetail = (options: Options) => {
       }
     } finally {
       ukladam = false
+      svitimUkladaMobil.value = false
     }
   }, 900)
 
@@ -150,7 +159,20 @@ export const useSvitimTicketDetail = (options: Options) => {
     },
     { immediate: true },
   )
-  watch(values, () => ulozPanel(), { deep: true })
+  watch(
+    values,
+    () => {
+      svitimUkladaMobil.value =
+        ukladam ||
+        (!!zaklad &&
+          !formApi.isDisabled.value &&
+          !options.newTicketArticlePresent.value &&
+          Date.now() - posledniReset >= 2500 &&
+          otisk() !== zaklad)
+      ulozPanel()
+    },
+    { deep: true },
+  )
 
   // --- Odpoved od AI jednim klepnutim -------------------------------------------------------
   const { waitForConfirmation } = useConfirmation()
