@@ -45,7 +45,9 @@ module Gql::Mutations
         result = filtered_user_info(user, sender_email_address: email_address)
         return result if result.present?
       end
-      nil
+      # Svitim (10. 12. 2026): odesilatel bez uzivatele v Zammadu (napr. prevedeny archiv) --
+      #   v hlavicce preposlane zpravy aspon puvodni adresa, at „Od:“ nechybi.
+      article.from.presence
     end
 
     # Name for the reply citation: follows the sender format for agent authored
