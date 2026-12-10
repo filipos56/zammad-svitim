@@ -58,7 +58,9 @@ export default function buildMentionExtension<T>(
       const overrideSpace = nodeAfter?.text?.startsWith(' ')
 
       // activators start with a space, so we need to decrease the range
-      range.from -= 1
+      // Svitim (10. 12. 2026): ne u „@“ (jeden znak, rozsah zacina primo na zavinaci) -- jinak se
+      //   snedla mezera pred zminkou („Ahoj@Tomáš“).
+      if (options.type !== 'user') range.from -= 1
       if (overrideSpace) {
         range.to += 1
       }

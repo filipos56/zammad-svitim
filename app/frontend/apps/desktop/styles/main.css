@@ -888,6 +888,10 @@ html[data-theme='light'] aside.svitim-levy-panel .group\/item:hover .text-gray-1
 html[data-theme='light'] aside.svitim-levy-panel .group\/tab:hover .text-gray-300 {
   color: #000 !important;
 }
+/* odkazy navigace (Přehledy, Znalostní báze) maji barvu na <a>, text uvnitr ji dedi (text-current!) */
+html[data-theme='light'] aside.svitim-levy-panel a.text-neutral-400:not(.router-link-active):not(:hover) {
+  color: #3f3f46 !important;
+}
 /* aktivni polozka (modra) zustava s bilym textem */
 html[data-theme='light'] aside.svitim-levy-panel .router-link-active .text-gray-100,
 html[data-theme='light'] aside.svitim-levy-panel .router-link-active .text-current\! {

@@ -141,7 +141,7 @@ const svitimHlavicka = computed(() => {
     [__('To'), svitimAdresy(a.to)],
     [__('CC'), svitimAdresy(a.cc)],
     [__('Subject'), a.subject || ''],
-  ].filter(([, hodnota]) => hodnota) as [string, string][]
+  ].filter(([, hodnota]) => hodnota && hodnota.trim() !== '-') as [string, string][]
 })
 
 const { attachments: articleAttachments } = useAttachments({

@@ -14,7 +14,6 @@ import { QueryHandler } from '#shared/server/apollo/handler/index.ts'
 import { useApplicationStore } from '#shared/stores/application.ts'
 import { debouncedQuery } from '#shared/utils/helpers.ts'
 import { getApolloClient } from '#shared/server/apollo/client.ts'
-import { getNode } from '@formkit/core'
 import gql from 'graphql-tag'
 
 import { useMentionSuggestionsLazyQuery } from '../graphql/queries/mention/mentionSuggestions.api.ts'
@@ -58,8 +57,9 @@ export default (context: Ref<FormFieldContext<FieldEditorProps>>) => {
 
   // Svitim: formular odpovedi -- interni poznamka (jen kolegove, upozorneni) x e-mail (vsichni + Komu)
   const svitimFormular = () => {
-    const form = context.value.formId ? getNode(context.value.formId) : undefined
-    const najdi = (jmeno: string) => form?.find?.(jmeno)
+    // pole formulare maji id „<nazev>-<formId>“ (getNodeByName), find() z korene formulare je nenasel
+    const najdi = (jmeno: string) =>
+      context.value.formId ? getNodeByName(context.value.formId, jmeno) : undefined
     const typ = najdi('articleType')?.value as string | undefined
     const interni = najdi('internal')?.value === true || typ === 'note'
     return { najdi, typ, interni }
