@@ -44,6 +44,8 @@ class Ticket::Article < ApplicationModel
   before_validation :check_mentions, on: :create
   before_validation :check_email_recipient_validity, if: :check_email_recipient_raises_error
   before_create :check_subject, :check_body, :check_message_id_md5
+  # Svitim (fork, 10. 12. 2026): odpoved / poznamka operatora -> vlastnik, objednavky se otevrou.
+  after_create { Svitim::Vlastnik.po_clanku(self) }
   before_update :check_subject, :check_body, :check_message_id_md5
   after_destroy :store_delete, :update_time_units, :cti_caller_id_cleanup
   after_commit :ticket_touch, if: :persisted?

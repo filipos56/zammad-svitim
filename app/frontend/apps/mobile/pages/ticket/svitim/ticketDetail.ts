@@ -63,6 +63,8 @@ export const useSvitimTicketDetail = (options: Options) => {
   const stitkyVyplnene = computed(() => {
     const v = (values.value || {}) as Record<string, unknown>
     if (Number(v.group_id) !== SKUPINA_PODPORA) return true
+    // Svitim (10. 12. 2026): u Objednávek a Comgate se štítky neřeší (Filip).
+    if (ticket.value?.tags?.includes('objednávky a comgate')) return true
     return STITKY.every((pole) => {
       const hodnota = v[pole]
       return Array.isArray(hodnota)
