@@ -61,7 +61,14 @@ class CoreWorkflow::Attributes::User < CoreWorkflow::Attributes::Base
   end
 
   def group_owner_ids_user_ids
-    group_agent_user_ids(@attributes.selected.group_id).concat(group_agent_role_user_ids(@attributes.selected.group_id)).uniq
+    ids = group_agent_user_ids(@attributes.selected.group_id).concat(group_agent_role_user_ids(@attributes.selected.group_id))
+    # Svitim (Filip 10. 12. 2026): v osobni skupine nabidnout jako vlastnika cely tym (agenti Podpory) --
+    #   vyber kolegy ticket pri ulozeni presune do Podpory (lib/svitim/vlastnik.rb, predat_do_podpory).
+    if Svitim::Vlastnik.osobni_skupina?(@attributes.selected.group_id)
+      podpora = ::Group.find_by(name: 'Podpora')
+      ids.concat(group_agent_user_ids(podpora.id)).concat(group_agent_role_user_ids(podpora.id)) if podpora
+    end
+    ids.uniq
   end
 
   def group_ids_bulk

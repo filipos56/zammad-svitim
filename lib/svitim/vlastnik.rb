@@ -20,6 +20,24 @@ module Svitim
       user
     end
 
+    def self.osobni_skupina?(group_id)
+      ::Group.lookup(id: group_id)&.name.to_s.match?(%r{osobní}i)
+    end
+
+    # Ticket before_validation (Filip 10. 12. 2026): v osobni skupine vybran za vlastnika kolega, ktery
+    #   do ni nema pristup -> ticket se preda do Podpory (kolega ho tam uvidi, zbytek osobni posty
+    #   zustava soukromy).
+    def self.predat_do_podpory(ticket)
+      return if !ticket.will_save_change_to_owner_id? || ticket.owner_id.to_i <= 1
+      return if !osobni_skupina?(ticket.group_id)
+
+      novy = ::User.find_by(id: ticket.owner_id)
+      return if !novy || novy.group_access?(ticket.group_id, 'read')
+
+      podpora = ::Group.find_by(name: 'Podpora')
+      ticket.group_id = podpora.id if podpora && novy.group_access?(podpora.id, 'read')
+    end
+
     def self.bez_vlastnika?(ticket)
       ticket.owner_id.to_i <= 1
     end

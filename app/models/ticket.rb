@@ -39,6 +39,8 @@ class Ticket < ApplicationModel
   store :preferences
   after_initialize :check_defaults, if: :new_record?
   before_create :check_generate, :check_defaults, :check_title, :set_default_state, :set_default_priority
+  # Svitim (fork, 10. 12. 2026): kolega jako vlastnik v osobni skupine -> predat do Podpory
+  before_validation { Svitim::Vlastnik.predat_do_podpory(self) }
   before_update :check_defaults, :check_title, :reset_pending_time, :svitim_vlastnik, :check_owner_active
 
   # This must be loaded late as it depends on the internal before_create and before_update handlers of ticket.rb.
