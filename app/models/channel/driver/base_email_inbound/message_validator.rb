@@ -75,7 +75,13 @@ class Channel::Driver::BaseEmailInbound
       return false if local_message_id.blank?
 
       local_message_id_md5 = Digest::MD5.hexdigest(local_message_id)
-      article = Ticket::Article.where(message_id_md5: local_message_id_md5).reorder('created_at DESC, id DESC').limit(1).first
+      # Svitim (Filip 10. 12. 2026): „uz importovano“ jen ve skupine, kam schranka patri. Driv stacilo,
+      #   ze mail byl kdekoli v Zammadu (napr. u kolegy, v Podpore z prevedeneho archivu) -- kanal ho
+      #   pak jen oznacil jako precteny a ticket nezalozil (Tom: 58 neprectenych mailu).
+      dotaz = Ticket::Article.where(message_id_md5: local_message_id_md5)
+      skupina_id = channel.try(:[], :group_id)
+      dotaz = dotaz.joins(:ticket).where(tickets: { group_id: skupina_id }) if skupina_id.present?
+      article = dotaz.reorder('ticket_articles.created_at DESC, ticket_articles.id DESC').limit(1).first
       return false if !article
 
       # verify if message is already imported via same channel, if not, import it again
