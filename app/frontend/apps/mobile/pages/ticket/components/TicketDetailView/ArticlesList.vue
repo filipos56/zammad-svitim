@@ -130,6 +130,7 @@ const markSeen = (id: string) => {
         :reaction="row.article.preferences?.whatsapp?.reaction?.emoji"
         @seen="markSeen(row.key)"
         :reply-label="primaryReplies.get(row.article.id)?.label"
+        :svitim-article="row.article"
         @reply="primaryReplies.get(row.article.id)?.run()"
         @show-context="showArticleContext(row.article, ticket)"
       />

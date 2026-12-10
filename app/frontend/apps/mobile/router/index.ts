@@ -57,8 +57,20 @@ export const routes: Array<RouteRecordRaw> = [
   },
 ]
 
+// Svitim (Filip 10. 12. 2026): zapamatovat posledni prehled (nebo uvodni stranku), ze ktereho
+//   operator otevrel ticket -- po „Uzavřít ticket“ se vraci presne tam (jako na PC).
+const svitimZapamatujPrehled = (to: { path: string; fullPath: string }) => {
+  if (to.path === '/' || to.path.startsWith('/tickets/view')) {
+    try {
+      sessionStorage.setItem('svitim-prehled', to.fullPath)
+    } catch {
+      // soukromy rezim prohlizece -- bez zapamatovani
+    }
+  }
+}
+
 const initializeRouter: InitializeAppRouter = (app: App) => {
-  return mainInitializeRouter(app, routes, [transitionViewGuard], [], 'mobile')
+  return mainInitializeRouter(app, routes, [transitionViewGuard], [svitimZapamatujPrehled], 'mobile')
 }
 
 export default initializeRouter

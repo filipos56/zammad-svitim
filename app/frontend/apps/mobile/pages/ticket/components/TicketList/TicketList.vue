@@ -50,8 +50,10 @@ const ticketsQueryVariables = computed(() => {
 })
 
 const ticketsQuery = new QueryHandler(
+  // Svitim (10. 12. 2026): po navratu do prehledu (napr. po uzavreni ticketu) vzdy nacist znovu ze
+  //   serveru -- s 'cache-first' zustaval uzavreny ticket v „otevrenych“. Cache se ukaze hned.
   useTicketsByOverviewSlimQuery(ticketsQueryVariables, {
-    fetchPolicy: 'cache-first',
+    fetchPolicy: 'cache-and-network',
     nextFetchPolicy: 'cache-first',
   }),
 )

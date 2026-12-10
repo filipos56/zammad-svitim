@@ -148,12 +148,16 @@ const { isTicketAgent } = useTicketView(ticket)
 
 const { notify } = useNotifications()
 
+// Svitim (10. 12. 2026): zpet do prehledu, ze ktereho byl ticket otevren (router si ho pamatuje
+//   v sessionStorage, viz router/index.ts) -- historie prohlizece v mobilu nebyla spolehliva.
 const svitimZpetNaPrehled = () => {
-  const zpet = window.history.state?.back
-  const zPrehledu =
-    typeof zpet === 'string' && (zpet.startsWith('/tickets/view') || !/^\/tickets\/\d/.test(zpet))
-  if (zPrehledu) router.back()
-  else router.push('/')
+  let cil = '/'
+  try {
+    cil = sessionStorage.getItem('svitim-prehled') || '/'
+  } catch {
+    cil = '/'
+  }
+  router.push(cil)
 }
 
 const saveTicketForm = async (formData: FormSubmitData<TicketUpdateFormData>) => {

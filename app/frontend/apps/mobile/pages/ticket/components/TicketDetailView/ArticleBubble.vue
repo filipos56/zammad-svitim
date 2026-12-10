@@ -11,6 +11,7 @@ import { useHtmlLinks } from '#shared/composables/useHtmlLinks.ts'
 import type { ImageViewerFile } from '#shared/composables/useImageViewer.ts'
 import { useImageViewer } from '#shared/composables/useImageViewer.ts'
 import type { Attachment } from '#shared/entities/attachment/types.ts'
+import type { TicketArticle } from '#shared/entities/ticket/types.ts'
 import type { TicketArticleSecurityState, TicketArticlesQuery } from '#shared/graphql/types.ts'
 import { getIdFromGraphQLId } from '#shared/graphql/utils.ts'
 import { i18n } from '#shared/i18n.ts'
@@ -44,6 +45,8 @@ interface Props {
   reaction?: string
   // Svitim pro tebe (fork): velke oranzove tlacitko hlavni odpovedi (jako na pocitaci).
   replyLabel?: string
+  // Svitim (Filip 10. 12. 2026): rozbalena hlavicka zpravy jako na pocitaci (Od, Komu, Kopie, Predmet).
+  svitimArticle?: TicketArticle
 }
 
 const props = defineProps<Props>()
@@ -118,6 +121,28 @@ const colorsClasses = computed(() => {
 const { shownMore, bubbleElement, hasShowMore, toggleShowMore } = useArticleToggleMore()
 
 const articleInternalId = computed(() => getIdFromGraphQLId(props.articleId))
+
+// Svitim (10. 12. 2026): radky hlavicky -- adresy jako „Jmeno <email>“, vice adresatu oddelenych carkou.
+const svitimAdresy = (adresa?: TicketArticle['from']) => {
+  if (!adresa) return ''
+  if (adresa.parsed?.length)
+    return adresa.parsed
+      .map((c) => (c.name && c.name !== c.emailAddress ? `${c.name} <${c.emailAddress}>` : c.emailAddress || c.name || ''))
+      .filter(Boolean)
+      .join(', ')
+  return adresa.raw && adresa.raw !== '-  <>' ? adresa.raw : ''
+}
+const svitimHlavicka = computed(() => {
+  const a = props.svitimArticle
+  if (!a) return []
+  return [
+    [__('Created at'), a.createdAt ? i18n.dateTime(a.createdAt) : ''],
+    [__('From'), svitimAdresy(a.from)],
+    [__('To'), svitimAdresy(a.to)],
+    [__('CC'), svitimAdresy(a.cc)],
+    [__('Subject'), a.subject || ''],
+  ].filter(([, hodnota]) => hodnota) as [string, string][]
+})
 
 const { attachments: articleAttachments } = useAttachments({
   attachments: computed(() => props.attachments),
@@ -202,6 +227,17 @@ const onContextClick = () => {
             {{ username }}
           </span>
         </div>
+        <!-- Svitim (10. 12. 2026): hlavicka zpravy rozbalena jako na pocitaci -->
+        <dl
+          v-if="svitimHlavicka.length"
+          class="svitim-hlavicka mt-1 mb-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs"
+          data-test-id="svitim-article-header"
+        >
+          <template v-for="[nazev, hodnota] of svitimHlavicka" :key="nazev">
+            <dt class="opacity-70">{{ $t(nazev) }}</dt>
+            <dd class="break-words [overflow-wrap:anywhere]">{{ hodnota }}</dd>
+          </template>
+        </dl>
         <div
           ref="bubbleElement"
           data-test-id="article-content"

@@ -151,6 +151,16 @@
       }
     }
 
+    /* Svitim (Filip 10. 12. 2026): vnorene citace (cele vlakno v jednom mailu, napr. 26 urovni)
+       bez dalsich car a odsazeni -- jinak na mobilu zbylo jedno pismeno na radek. Cara zustava
+       jen u prvni urovne. */
+    blockquote blockquote {
+      border-inline-start-width: 0;
+      border-left-width: 0;
+      padding-inline: 0;
+      margin-inline: 0;
+    }
+
     ol {
       list-style: decimal;
     }
