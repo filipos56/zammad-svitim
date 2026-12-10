@@ -19,8 +19,6 @@ import CommonShowMoreButton from '#mobile/components/CommonShowMoreButton/Common
 import CommonUsersList from '#mobile/components/CommonUsersList/CommonUsersList.vue'
 
 import TicketEscalationTimeMenuItem from '../../components/TicketDetailView/TicketEscalationTimeMenuItem.vue'
-import CommonLoader from '#mobile/components/CommonLoader/CommonLoader.vue'
-
 import TicketObjectAttributes from '../../components/TicketDetailView/TicketObjectAttributes.vue'
 import { svitimUkladaMobil } from '../../svitim/ticketDetail.ts'
 import TicketTags from '../../components/TicketDetailView/TicketTags.vue'
