@@ -13,6 +13,9 @@ import { ensureGraphqlId } from '#shared/graphql/utils.ts'
 import { QueryHandler } from '#shared/server/apollo/handler/index.ts'
 import { useApplicationStore } from '#shared/stores/application.ts'
 import { debouncedQuery } from '#shared/utils/helpers.ts'
+import { getApolloClient } from '#shared/server/apollo/client.ts'
+import { getNode } from '@formkit/core'
+import gql from 'graphql-tag'
 
 import { useMentionSuggestionsLazyQuery } from '../graphql/queries/mention/mentionSuggestions.api.ts'
 
@@ -23,7 +26,16 @@ import type { Ref } from 'vue'
 export const EXTENSION_NAME = 'mentionUser'
 export const EXTENSION_LINK_NAME = 'mentionUserLink'
 
-const ACTIVATOR = '@@'
+// Svitim (Filip 10. 12. 2026): jeden „@“ jako v Outlooku (puvodne „@@“). Viz svitimNajdi / insert.
+const ACTIVATOR = '@'
+
+const SVITIM_NAVRHY = gql`
+  query mentionSvitimSuggestions($query: String!, $groupId: ID!, $vsichni: Boolean) {
+    mentionSvitimSuggestions(query: $query, groupId: $groupId, vsichni: $vsichni)
+  }
+`
+
+type SvitimPolozka = MentionUserItem & { svitimAgent?: boolean }
 
 export default (context: Ref<FormFieldContext<FieldEditorProps>>) => {
   const app = useApplicationStore()
@@ -42,6 +54,42 @@ export default (context: Ref<FormFieldContext<FieldEditorProps>>) => {
       },
     })
     return data?.mentionSuggestions || []
+  }
+
+  // Svitim: formular odpovedi -- interni poznamka (jen kolegove, upozorneni) x e-mail (vsichni + Komu)
+  const svitimFormular = () => {
+    const form = context.value.formId ? getNode(context.value.formId) : undefined
+    const najdi = (jmeno: string) => form?.find?.(jmeno)
+    const typ = najdi('articleType')?.value as string | undefined
+    const interni = najdi('internal')?.value === true || typ === 'note'
+    return { najdi, typ, interni }
+  }
+
+  const svitimNajdi = async (query: string, group: string) => {
+    const { interni } = svitimFormular()
+    try {
+      const { data } = await getApolloClient().query({
+        query: SVITIM_NAVRHY,
+        variables: { query, groupId: ensureGraphqlId('Group', group), vsichni: !interni },
+        fetchPolicy: 'no-cache',
+      })
+      return (data?.mentionSvitimSuggestions as SvitimPolozka[]) || []
+    } catch {
+      return getUserMentions(query, group)
+    }
+  }
+
+  // Svitim: vybrany kontakt do „Komu“ (jen e-mail, kdyz tam ani v Kopii jeste neni)
+  const svitimDoKomu = (email?: string | null) => {
+    if (!email) return
+    const { najdi, typ, interni } = svitimFormular()
+    if (interni || (typ && typ !== 'email')) return
+    const komu = najdi('to')
+    if (!komu) return
+    const seznam = (v: unknown) => (Array.isArray(v) ? (v as string[]) : v ? [String(v)] : [])
+    const uz = [...seznam(komu.value), ...seznam(najdi('cc')?.value)].map((a) => a.toLowerCase())
+    if (uz.some((a) => a.includes(email.toLowerCase()))) return
+    komu.input([...seznam(komu.value), email])
   }
 
   return Mention.extend({
@@ -65,12 +113,35 @@ export default (context: Ref<FormFieldContext<FieldEditorProps>>) => {
       type: 'user',
       label: __('Users'),
       placeholder: __('Start typing to search for users…'),
-      insert(props: MentionUserItem) {
+      insert(props: SvitimPolozka) {
         const { fqdn, http_type: httpType } = app.config
+        const text = props.fullname || props.email || ''
+        // Svitim: v e-mailu jako Outlook -- „@Jmeno“ s odkazem na e-mail a adresa do Komu;
+        //   v interni poznamce klasicka zminka kolegy (upozorneni v Zammadu).
+        const { interni } = svitimFormular()
+        if (!interni) {
+          svitimDoKomu(props.email)
+          return [
+            {
+              type: 'text',
+              text: `@${text}`,
+              marks: [
+                {
+                  type: EXTENSION_LINK_NAME,
+                  attrs: {
+                    href: props.email ? `mailto:${props.email}` : null,
+                    target: null,
+                    'data-mention-user-id': null,
+                  },
+                },
+              ],
+            },
+            { type: 'text', text: ' ' },
+          ]
+        }
         // app/assets/javascripts/app/lib/base/jquery.textmodule.js:705
         const origin = `${httpType}://${fqdn}`
         const href = `${origin}/#user/profile/${props.internalId}`
-        const text = props.fullname || props.email || ''
         return [
           {
             type: 'text',
@@ -109,7 +180,7 @@ export default (context: Ref<FormFieldContext<FieldEditorProps>>) => {
             })
             return []
           }
-          return getUserMentions(query, group)
+          return svitimNajdi(query, group)
         },
         [],
         200,

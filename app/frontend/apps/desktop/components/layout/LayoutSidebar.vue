@@ -68,7 +68,9 @@ const backgroundVariantClass = computed(() => {
       return 'bg-blue-50 dark:bg-gray-800'
     case 'primary':
     default:
-      return 'bg-neutral-950'
+      // Svitim (Filip 10. 12. 2026): levy panel podle vzhledu v profilu -- ve svetlem rezimu svetly
+      //   (trida svitim-levy-panel, barvy v styles/main.css). Zammad ho mel vzdy tmavy.
+      return 'bg-neutral-950 svitim-levy-panel'
   }
 })
 

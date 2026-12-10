@@ -28,6 +28,11 @@ const removeComments = (parent: Node) => {
 // editor always renders an additional line break, because prose mirror requires it
 // but if there is another line break, it will be rendered as two line breaks
 // this should remove a line break at the end of a paragraph, so editor can safely add "visual" one
+const SVITIM_BLOKY = new Set([
+  'P', 'DIV', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'BLOCKQUOTE', 'PRE',
+  'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'ADDRESS', 'DL', 'DT', 'DD',
+])
+
 const removeTrailingLineBreaks = (parent: Element) => {
   parent.querySelectorAll('br').forEach((element) => {
     // keep paragraphs with just a line break, but convert them into <p> tags
@@ -44,7 +49,10 @@ const removeTrailingLineBreaks = (parent: Element) => {
       // if <br> is the last element, remove it because editor will add one anyway
       !nextSibling ||
       // if next element is a block element, remove <br>, because it will be converted into a paragraph with a line break
-      (nextSibling.nodeType !== Node.TEXT_NODE && (nextSibling as Element).tagName !== 'BR') ||
+      // Svitim (Filip 10. 12. 2026): jen skutecny blok -- Chrome pri kopirovani z webu obali kazdy
+      //   radek do <span>, puvodni podminka pak <br> mazala a radky se slepily do jednoho.
+      (nextSibling.nodeType === Node.ELEMENT_NODE &&
+        SVITIM_BLOKY.has((nextSibling as Element).tagName)) ||
       // if the next element is an empty text, remove <br>
       (nextSibling.nodeType === Node.TEXT_NODE &&
         !nextSibling.nextSibling &&
@@ -72,6 +80,42 @@ const replaceEmptyTableCells = (parent: Element) => {
     //   Consider dropping this workaround if the upstream issue gets fixed:
     //   https://github.com/ueberdosis/tiptap/issues/6237
     cell.innerHTML = '&nbsp;'
+  })
+}
+
+// Svitim (Filip 10. 12. 2026): vlozeny text v pismu, velikosti a barve Zammadu -- zahodit pismo,
+//   velikost, barvu a pozadi z webu / dokumentu. Tucne a kurziva ze stylu se prevedou na <strong>/<em>.
+export const svitimOcistitStyly = (parent: Element) => {
+  parent.querySelectorAll('[style]').forEach((el) => {
+    const styl = (el as HTMLElement).style
+    const znacky = [
+      /^(bold|bolder|[6-9]00)$/.test(styl.fontWeight) && 'strong',
+      styl.fontStyle === 'italic' && 'em',
+      /underline/.test(styl.textDecoration || styl.textDecorationLine || '') && 'u',
+    ].filter(Boolean) as string[]
+    el.removeAttribute('style')
+    // tucne / kurziva / podtrzeni zadane jen stylem u <span> -> skutecne znacky (styl se zahodil)
+    if (el.tagName !== 'SPAN' || !znacky.length) return
+    const obsah = Array.from(el.childNodes)
+    let cil: Element = el
+    znacky.forEach((tag) => {
+      const n = document.createElement(tag)
+      cil.appendChild(n)
+      cil = n
+    })
+    obsah.forEach((uzel) => cil.appendChild(uzel))
+  })
+  parent.querySelectorAll('font').forEach((el) => el.replaceWith(...Array.from(el.childNodes)))
+  // nadpisy z webu ve velikosti beznoho textu, jen tucne
+  parent.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el) => {
+    const p = document.createElement('p')
+    const b = document.createElement('strong')
+    b.append(...Array.from(el.childNodes))
+    p.appendChild(b)
+    el.replaceWith(p)
+  })
+  parent.querySelectorAll('[color], [face], [size], [bgcolor]').forEach((el) => {
+    ;['color', 'face', 'size', 'bgcolor'].forEach((a) => el.removeAttribute(a))
   })
 }
 

@@ -1,21 +1,21 @@
 # Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/
 
-# Svitim pro tebe (fork, 30. 11. 2026): ikona „Smazat“ v prehledu ticketu (Filip).
-# Smaze ticket natrvalo -- jen kdo smi mazat (spravce). Mail ve schrance zustava
-# (Zammad ma „Keep messages on server“).
+# Svitim pro tebe (fork): ikona „Smazat“ (koš) v prehledu i detailu ticketu.
+# Od 10. 12. 2026 (Filip): ticket se nemaze, ale presune do kose (slozka „Smazané“, 30 dni, pak
+#   natrvalo) -- viz lib/svitim/kos.rb. Smi kazdy operator, ktery smi ticket menit.
 module Gql::Mutations
   class Ticket::SvitimDelete < BaseMutation
-    description 'Svitim fork: delete a ticket permanently.'
+    description 'Svitim fork: move a ticket to the trash (folder Smazané, deleted for good after 30 days).'
 
     argument :ticket_id, GraphQL::Types::ID, loads: Gql::Types::TicketType, description: 'Ticket to delete'
 
-    field :success, Boolean, null: false, description: 'Was the ticket deleted?'
+    field :success, Boolean, null: false, description: 'Was the ticket moved to the trash?'
 
     requires_permission 'ticket.agent'
 
     def resolve(ticket:)
-      Pundit.authorize(context.current_user, ticket, :destroy?)
-      ticket.destroy!
+      Pundit.authorize(context.current_user, ticket, :update?)
+      Svitim::Kos.smazat(ticket, context.current_user)
 
       { success: true }
     end

@@ -86,7 +86,7 @@ export const svitimRowAction = (druh: 'spam' | 'delete', ticketId: string) => {
   notify({
     id,
     type: NotificationTypes.Success,
-    message: druh === 'spam' ? __('Marked as spam.') : __('Ticket deleted.'),
+    message: druh === 'spam' ? __('Marked as spam.') : __('Ticket moved to the trash (Smazané).'),
     persistent: true,
     actionLabel: __('Undo'),
     actionCallback: vratit,
@@ -101,6 +101,35 @@ export const svitimRowAction = (druh: 'spam' | 'delete', ticketId: string) => {
       provest(druh, ticketId)
     }, ODLOZENI_MS),
   )
+}
+
+// Svitim (Filip 10. 12. 2026): „Obnovit“ ticket z kose (slozka „Smazané“) -- hned, bez odkladu.
+const RESTORE = gql`
+  mutation ticketSvitimRestore($ticketId: ID!) {
+    ticketSvitimRestore(ticketId: $ticketId) {
+      success
+      errors {
+        message
+      }
+    }
+  }
+`
+
+export const svitimObnovitTicket = async (ticketId: string) => {
+  const { notify } = useNotifications()
+  try {
+    const result = await getApolloClient().mutate({ mutation: RESTORE, variables: { ticketId } })
+    const payload = result.data?.ticketSvitimRestore
+    if (!payload?.success) throw new Error(payload?.errors?.[0]?.message || 'error')
+    removeFromCache(ticketId)
+    notify({ id: `svitim-restore-${ticketId}`, type: NotificationTypes.Success, message: __('Ticket restored.') })
+  } catch {
+    notify({
+      id: `svitim-restore-${ticketId}`,
+      type: NotificationTypes.Error,
+      message: __('The action could not be performed.'),
+    })
+  }
 }
 
 // Svitim (Filip 2. 12. 2026): „Uzavřít“ v radku prehledu -- hned, bez odkladu (uzavreni jde

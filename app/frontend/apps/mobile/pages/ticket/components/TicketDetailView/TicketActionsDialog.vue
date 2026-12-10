@@ -9,6 +9,9 @@ import { useTicketSubscribe } from '#shared/entities/ticket/composables/useTicke
 import { useTicketView } from '#shared/entities/ticket/composables/useTicketView.ts'
 import type { TicketById } from '#shared/entities/ticket/types.ts'
 import { truthy } from '#shared/utils/helpers.ts'
+import { NotificationTypes, useNotifications } from '#shared/components/CommonNotifications/index.ts'
+import { getApolloClient } from '#shared/server/apollo/client.ts'
+import gql from 'graphql-tag'
 
 import CommonButtonGroup from '#mobile/components/CommonButtonGroup/CommonButtonGroup.vue'
 import CommonDialog from '#mobile/components/CommonDialog/CommonDialog.vue'
@@ -39,6 +42,54 @@ const { autocompleteRef, gqlQuery, openMergeTicketsDialog } = useTicketsMerge(ti
 
 const { isSubscribed, isSubscriptionLoading, canManageSubscription, toggleSubscribe } =
   useTicketSubscribe(ticketReactive)
+
+// Svitim (Filip 10. 12. 2026): kos i v mobilu -- „Smazat“ = do slozky „Smazané“ (30 dni), u smazaneho
+//   ticketu „Obnovit“. Stejne mutace jako na pocitaci (svitimRowActions.ts).
+const svitimSmazany = computed(() => (props.ticket.tags || []).includes('smazáno'))
+const SVITIM_KOS = gql`
+  mutation ticketSvitimDelete($ticketId: ID!) {
+    ticketSvitimDelete(ticketId: $ticketId) {
+      success
+    }
+  }
+`
+const SVITIM_OBNOVIT = gql`
+  mutation ticketSvitimRestore($ticketId: ID!) {
+    ticketSvitimRestore(ticketId: $ticketId) {
+      success
+    }
+  }
+`
+const svitimKos = async () => {
+  const { notify } = useNotifications()
+  const obnovit = svitimSmazany.value
+  try {
+    const r = await getApolloClient().mutate({
+      mutation: obnovit ? SVITIM_OBNOVIT : SVITIM_KOS,
+      variables: { ticketId: props.ticket.id },
+      refetchQueries: ['ticket'],
+    })
+    const ok = obnovit ? r.data?.ticketSvitimRestore?.success : r.data?.ticketSvitimDelete?.success
+    if (!ok) throw new Error('error')
+    notify({
+      id: 'svitim-kos',
+      type: NotificationTypes.Success,
+      message: obnovit ? __('Ticket restored.') : __('Ticket moved to the trash (Smazané).'),
+    })
+    closeDialog(props.name)
+    if (!obnovit) {
+      let cil = '/'
+      try {
+        cil = sessionStorage.getItem('svitim-prehled') || '/'
+      } catch {
+        cil = '/'
+      }
+      router.push(cil)
+    }
+  } catch {
+    notify({ id: 'svitim-kos', type: NotificationTypes.Error, message: __('The action could not be performed.') })
+  }
+}
 
 const topButtons = computed(() =>
   [
@@ -123,6 +174,14 @@ const showChangeCustomer = () => {
           icon-bg="bg-gray"
         />
       </CommonSectionMenu> -->
+      <CommonSectionMenu v-if="isTicketEditable && isTicketAgent">
+        <CommonSectionMenuLink
+          :label="svitimSmazany ? __('Restore') : __('Delete ticket')"
+          :icon="svitimSmazany ? 'arrow-left' : 'delete'"
+          :icon-bg="svitimSmazany ? 'bg-green' : 'bg-red'"
+          @click="svitimKos"
+        />
+      </CommonSectionMenu>
       <CommonSectionMenu v-if="isTicketEditable && isTicketAgent">
         <CommonSectionMenuLink :label="__('Change customer')" @click="showChangeCustomer">
           <template #icon>

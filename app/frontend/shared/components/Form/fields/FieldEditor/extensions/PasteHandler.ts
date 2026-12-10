@@ -3,7 +3,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 
-import { htmlCleanup } from '#shared/utils/htmlCleanup.ts'
+import { htmlCleanup, svitimOcistitStyly } from '#shared/utils/htmlCleanup.ts'
 
 export const PasteHandlerPluginKey = new PluginKey('paste-handler')
 
@@ -30,7 +30,10 @@ export const PasteHandler = Extension.create({
               (ext) => ext.name === 'image',
             )
 
-            const cleanContent = htmlCleanup(content, !imageExtensionEnabled)
+            // Svitim (10. 12. 2026): vlozeny text v pismu, velikosti a barve Zammadu (ne z webu).
+            const vycisteno = htmlCleanup(content, !imageExtensionEnabled, true) as Element
+            svitimOcistitStyly(vycisteno)
+            const cleanContent = vycisteno.innerHTML.replace(/\n\s*</g, '<').replace(/>\n/g, '>')
 
             event.preventDefault()
 

@@ -10,14 +10,17 @@ import { useWalker } from '#shared/router/walker.ts'
 import { useSessionStore } from '#shared/stores/session.ts'
 
 import CommonButton from '#desktop/components/CommonButton/CommonButton.vue'
-import { svitimRowAction } from '#desktop/components/svitim/svitimRowActions.ts'
+import { svitimObnovitTicket, svitimRowAction } from '#desktop/components/svitim/svitimRowActions.ts'
 import { svitimZavritZalozkuTicketu } from '#desktop/components/svitim/useSvitimZalozky.ts'
 
 import { useTopBarHeader } from './useTopBarHeader.ts'
 
 const { ticket } = useTopBarHeader()
 const walker = useWalker()
-const canDelete = useSessionStore().hasPermission('admin')
+const canDelete = useSessionStore().hasPermission('ticket.agent')
+// Svitim (10. 12. 2026): ticket v kosi (stitek „smazáno“) -> misto kose „Obnovit“
+const smazany = computed(() => (ticket.value?.tags || []).includes('smazáno'))
+const obnovit = () => ticket.value?.id && svitimObnovitTicket(ticket.value.id)
 
 // Uzavrit = stejna akce jako zlute tlacitko dole (vcetne brany stitku), viz TicketDetailViewContent.
 const uzavreni = inject<{ uzavrit: () => Promise<void>; lze: Ref<boolean> } | undefined>(
@@ -56,7 +59,16 @@ const akce = (druh: 'spam' | 'delete') => {
       @click="akce('spam')"
     />
     <CommonButton
-      v-if="canDelete"
+      v-if="smazany"
+      v-tooltip="$t('Restore')"
+      :aria-label="$t('Restore')"
+      icon="arrow-counterclockwise"
+      size="medium"
+      variant="neutral"
+      @click="obnovit"
+    />
+    <CommonButton
+      v-if="canDelete && !smazany"
       v-tooltip="$t('Delete ticket')"
       :aria-label="$t('Delete ticket')"
       icon="trash3"

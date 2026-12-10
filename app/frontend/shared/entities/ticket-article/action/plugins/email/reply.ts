@@ -1,10 +1,12 @@
 // Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/
 
+import gql from 'graphql-tag'
 import { uniq } from 'lodash-es'
 
 import type { TicketById, TicketArticle } from '#shared/entities/ticket/types.ts'
 import { useTicketArticleEmailForwardReplyMutation } from '#shared/entities/ticket-article/graphql/mutations/ticketArticleEmailForwardReply.api.ts'
 import { EnumTicketArticleSenderName, type AddressesField } from '#shared/graphql/types.ts'
+import { getApolloClient } from '#shared/server/apollo/client.ts'
 import { MutationHandler } from '#shared/server/apollo/handler/index.ts'
 import { useSessionStore } from '#shared/stores/session.ts'
 import type { ConfigList } from '#shared/types/store.ts'
@@ -181,6 +183,32 @@ const fetchQuotableAuthorName = async (article: TicketArticle) => {
   }
 }
 
+// Svitim (Filip 10. 12. 2026): kdyz operator opravil zakaznika ticketu (jiny zakaznik v panelu nebo
+//   oprava e-mailu v karte), stara adresa se v nove odpovedi / „Doplnit“ nahradi soucasnou
+//   (Ticket#1342127: martinek@torfgroip.cz -> martinek@torfgroup.cz).
+const SVITIM_NAHRAD = gql`
+  query ticketSvitimNahradAdresy($ticketId: ID!) {
+    ticketSvitimNahradAdresy(ticketId: $ticketId)
+  }
+`
+const svitimNahraditAdresy = async (ticket: TicketById, newArticle: { to: string[]; cc: string[] }) => {
+  let mapa: Record<string, string> = {}
+  try {
+    const { data } = await getApolloClient().query({
+      query: SVITIM_NAHRAD,
+      variables: { ticketId: ticket.id },
+      fetchPolicy: 'no-cache',
+    })
+    mapa = (data?.ticketSvitimNahradAdresy as Record<string, string>) || {}
+  } catch {
+    return
+  }
+  if (!Object.keys(mapa).length) return
+  const nahrad = (seznam: string[]) => uniq(seznam.map((a) => mapa[a.toLowerCase()] || a))
+  newArticle.to = nahrad(newArticle.to)
+  newArticle.cc = nahrad(newArticle.cc).filter((a) => !newArticle.to.includes(a))
+}
+
 export const replyToEmail = async (
   ticket: TicketById,
   article: TicketArticle,
@@ -189,6 +217,7 @@ export const replyToEmail = async (
   all = false,
 ) => {
   const newArticle = getRecipientArticle(ticket, article, all)
+  await svitimNahraditAdresy(ticket, newArticle)
 
   if (config.ui_ticket_zoom_article_email_subject) {
     newArticle.subject = article.subject || ticket.title
