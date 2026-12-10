@@ -80,7 +80,12 @@ class Channel::Driver::BaseEmailInbound
       #   pak jen oznacil jako precteny a ticket nezalozil (Tom: 58 neprectenych mailu).
       dotaz = Ticket::Article.where(message_id_md5: local_message_id_md5)
       skupina_id = channel.try(:[], :group_id)
-      dotaz = dotaz.joins(:ticket).where(tickets: { group_id: skupina_id }) if skupina_id.present?
+      if skupina_id.present?
+        # ... nebo ho uz jednou stahla prave tahle schranka (ticket mezitim predan do jine skupiny)
+        return true if channel.try(:[], :id).present? && dotaz.joins(:ticket).where("tickets.preferences LIKE ?", "%channel_id: #{channel[:id].to_i}\n%").exists?
+
+        dotaz = dotaz.joins(:ticket).where(tickets: { group_id: skupina_id })
+      end
       article = dotaz.reorder('ticket_articles.created_at DESC, ticket_articles.id DESC').limit(1).first
       return false if !article
 
