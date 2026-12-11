@@ -18,6 +18,7 @@ import { useConfirmation } from '#shared/composables/useConfirmation.ts'
 import type { TicketById, TicketUpdateFormData } from '#shared/entities/ticket/types.ts'
 import type { TicketArticlePerformOptions } from '#shared/entities/ticket-article/action/plugins/types.ts'
 import { EnumUserErrorException } from '#shared/graphql/types.ts'
+import UserError from '#shared/errors/UserError.ts'
 
 const SKUPINA_PODPORA = 2
 const STAV_UZAVRENO = 4
@@ -123,6 +124,16 @@ export const useSvitimTicketDetail = (options: Options) => {
       const result = await options.editTicket(data as FormSubmitData<TicketUpdateFormData>, {
         skipValidators: Object.values(EnumUserErrorException),
       })
+      // Svitim (11. 12. 2026): predano do osobni skupiny kolegy -- ticket uz nevidim, zpet na prehled.
+      if (result?.ticketUpdate && !result.ticketUpdate.ticket) {
+        notify({
+          id: 'svitim-autosave',
+          type: NotificationTypes.Success,
+          message: __('Ticket byl předán do osobní skupiny kolegy.'),
+        })
+        options.poUzavreni?.()
+        return
+      }
       if (result?.ticketUpdate?.ticket && ticket.value) {
         notify({ id: 'svitim-autosave', type: NotificationTypes.Success, message: __('Saved.') })
         // Svitim (8. 12. 2026): ticket se timto ulozenim uzavrel -> zpet na prehled jako na PC.
@@ -143,6 +154,15 @@ export const useSvitimTicketDetail = (options: Options) => {
           },
           { resetFlags: false },
         )
+      }
+    } catch (error) {
+      // Svitim (11. 12. 2026): chybu (napr. predani uzavreneho ticketu) ukazat, ne spolknout.
+      if (error instanceof UserError) {
+        notify({
+          id: 'svitim-autosave',
+          type: NotificationTypes.Error,
+          message: error.getFirstErrorMessage(),
+        })
       }
     } finally {
       ukladam = false

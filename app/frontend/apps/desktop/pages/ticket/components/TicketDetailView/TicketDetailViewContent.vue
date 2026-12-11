@@ -829,7 +829,15 @@ const svitimUlozPanel = useDebounceFn(async () => {
   svitimUkladam = true
   try {
     const result = await editTicket(data, { skipValidators: [] })
-    if (result?.ticketUpdate?.ticket) {
+    // Svitim (11. 12. 2026): predano do osobni skupiny kolegy -- ticket uz nevidim, karta se zavre.
+    if (result?.ticketUpdate && !result.ticketUpdate.ticket) {
+      notify({
+        id: 'svitim-autosave',
+        type: NotificationTypes.Success,
+        message: __('Ticket byl předán do osobní skupiny kolegy.'),
+      })
+      svitimZavritKartu()
+    } else if (result?.ticketUpdate?.ticket) {
       notify({ id: 'svitim-autosave', type: NotificationTypes.Success, message: __('Saved.') })
       svitimPosledniReset = Date.now()
       svitimZapamatujZaklad()
