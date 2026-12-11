@@ -23,7 +23,9 @@ class FormUpdater::Updater::Ticket::Edit < FormUpdater::Updater
   def resolve
     set_default_follow_up_state if !meta[:initial]
 
-    super
+    vysledek = super
+    Svitim::Predani.formular!(object, data, vysledek[:fields], current_user)
+    vysledek
   end
 
   def object_type

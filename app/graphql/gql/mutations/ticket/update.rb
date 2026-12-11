@@ -30,6 +30,8 @@ module Gql::Mutations
           .with_current_user(context.current_user)
           .execute(ticket: ticket, ticket_data: input, skip_validators: meta&.dig(:skip_validators), macro: meta&.dig(:macro))
       }
+    rescue Svitim::Predani::Chyba => e
+      error_response({ field: 'group_id', message: e.message })
     rescue Exceptions::InvalidAttribute => e
       field = e.attribute == 'email_recipient' ? 'article.to' : e.attribute
 

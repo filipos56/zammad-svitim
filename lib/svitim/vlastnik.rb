@@ -28,6 +28,13 @@ module Svitim
     #   do ni nema pristup -> ticket se preda do Podpory (kolega ho tam uvidi, zbytek osobni posty
     #   zustava soukromy).
     def self.predat_do_podpory(ticket)
+      # (11. 12. 2026) Presun do osobni skupiny (i cizi -- predani kolegovi do jeho osobni posty):
+      #   vlastnikem je vzdy majitel te skupiny.
+      if ticket.will_save_change_to_group_id? && osobni_skupina?(ticket.group_id)
+        majitel = Svitim::Predani.majitel_skupiny(ticket.group_id)
+        ticket.owner_id = majitel.id if majitel
+        return
+      end
       return if !ticket.will_save_change_to_owner_id? || ticket.owner_id.to_i <= 1
       return if !osobni_skupina?(ticket.group_id)
 

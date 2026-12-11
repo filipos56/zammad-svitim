@@ -206,6 +206,16 @@ const saveTicketForm = async (formData: FormSubmitData<TicketUpdateFormData>) =>
         },
       }
     }
+
+    // Svitim (11. 12. 2026): ulozeno, ale ticket uz operator nevidi (predan do osobni skupiny kolegy).
+    if (result?.ticketUpdate && !result.ticketUpdate.ticket) {
+      notify({
+        id: 'ticket-update',
+        type: NotificationTypes.Success,
+        message: __('Ticket byl předán do osobní skupiny kolegy.'),
+      })
+      svitimZpetNaPrehled()
+    }
   } catch (errors) {
     if (errors instanceof UserError) {
       notify({

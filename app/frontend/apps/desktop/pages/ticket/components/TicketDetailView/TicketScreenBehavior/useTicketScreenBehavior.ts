@@ -61,5 +61,6 @@ export const useTicketScreenBehavior = (currentTaskbarTabId: Ref<string | undefi
     }
   }
 
-  return { handleScreenBehavior }
+  // Svitim (11. 12. 2026): ticket predany do cizi osobni skupiny uz operator nevidi -> zavrit kartu.
+  return { handleScreenBehavior, svitimZavritKartu: closeAndGoBack }
 }

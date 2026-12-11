@@ -15,6 +15,8 @@ class Service::Ticket::Update < Service::Base
   end
 
   def execute
+    Svitim::Predani.zkontroluj!(current_user, ticket, ticket_data)
+
     Transaction.execute do
       set_core_workflow_information(ticket_data, ::Ticket, 'edit')
 
