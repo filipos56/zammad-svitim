@@ -25,11 +25,15 @@ module Gql::Mutations
 
       return group_has_no_email_error if !group_has_email?(input: input)
 
-      {
-        ticket: Service::Ticket::Update
-          .with_current_user(context.current_user)
-          .execute(ticket: ticket, ticket_data: input, skip_validators: meta&.dig(:skip_validators), macro: meta&.dig(:macro))
-      }
+      ulozeny = Service::Ticket::Update
+        .with_current_user(context.current_user)
+        .execute(ticket: ticket, ticket_data: input, skip_validators: meta&.dig(:skip_validators), macro: meta&.dig(:macro))
+
+      # Svitim (11. 12. 2026): ticket predany do osobni skupiny kolegy uz operator nevidi --
+      #   uspech s prazdnym ticketem (frontend zavre kartu), ne chyba „Access forbidden“.
+      ulozeny = nil if !TicketPolicy.new(context.current_user, ulozeny).show?
+
+      { ticket: ulozeny }
     rescue Svitim::Predani::Chyba => e
       error_response({ field: 'group_id', message: e.message })
     rescue Exceptions::InvalidAttribute => e

@@ -150,7 +150,10 @@ const { notify } = useNotifications()
 
 // Svitim (10. 12. 2026): zpet do prehledu, ze ktereho byl ticket otevren (router si ho pamatuje
 //   v sessionStorage, viz router/index.ts) -- historie prohlizece v mobilu nebyla spolehliva.
+// Svitim (11. 12. 2026): odchod po ulozeni (uzavreni, predani kolegovi) -- bez dotazu na neulozene zmeny.
+let svitimOdchodPoUlozeni = false
 const svitimZpetNaPrehled = () => {
+  svitimOdchodPoUlozeni = true
   let cil = '/'
   try {
     cil = sessionStorage.getItem('svitim-prehled') || '/'
@@ -314,7 +317,7 @@ provide<TicketInformation>(TICKET_INFORMATION_SYMBOL, {
 useOnlineNotificationSeen(ticket)
 
 onBeforeRouteLeave(async () => {
-  if (!isDirty.value) return true
+  if (!isDirty.value || svitimOdchodPoUlozeni) return true
 
   const { waitForConfirmation } = useConfirmation()
 
